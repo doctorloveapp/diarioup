@@ -18,6 +18,14 @@ final class LocalTimetableRepository implements TimetableRepository {
   }
 
   @override
+  Future<int> recoverableSubjects(String profileId) =>
+      _database.recoverableTimetableSubjects(profileId);
+
+  @override
+  Future<int> restoreSubjects(String profileId) =>
+      _database.restoreTimetableSubjects(profileId);
+
+  @override
   Future<void> updateCell({
     required String profileId,
     required String entryId,

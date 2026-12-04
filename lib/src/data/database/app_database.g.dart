@@ -1593,6 +1593,17 @@ class $StudentProfilesTable extends StudentProfiles
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _studentIdentityMeta = const VerificationMeta(
+    'studentIdentity',
+  );
+  @override
+  late final GeneratedColumn<String> studentIdentity = GeneratedColumn<String>(
+    'student_identity',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -1611,6 +1622,7 @@ class $StudentProfilesTable extends StudentProfiles
     sourceProfileId,
     academicYear,
     alias,
+    studentIdentity,
     updatedAt,
   ];
   @override
@@ -1671,6 +1683,15 @@ class $StudentProfilesTable extends StudentProfiles
     } else if (isInserting) {
       context.missing(_aliasMeta);
     }
+    if (data.containsKey('student_identity')) {
+      context.handle(
+        _studentIdentityMeta,
+        studentIdentity.isAcceptableOrUnknown(
+          data['student_identity']!,
+          _studentIdentityMeta,
+        ),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -1712,6 +1733,10 @@ class $StudentProfilesTable extends StudentProfiles
         DriftSqlType.string,
         data['${effectivePrefix}alias'],
       )!,
+      studentIdentity: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}student_identity'],
+      ),
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -1731,6 +1756,7 @@ class StudentProfile extends DataClass implements Insertable<StudentProfile> {
   final String sourceProfileId;
   final String academicYear;
   final String alias;
+  final String? studentIdentity;
   final DateTime updatedAt;
   const StudentProfile({
     required this.id,
@@ -1738,6 +1764,7 @@ class StudentProfile extends DataClass implements Insertable<StudentProfile> {
     required this.sourceProfileId,
     required this.academicYear,
     required this.alias,
+    this.studentIdentity,
     required this.updatedAt,
   });
   @override
@@ -1748,6 +1775,9 @@ class StudentProfile extends DataClass implements Insertable<StudentProfile> {
     map['source_profile_id'] = Variable<String>(sourceProfileId);
     map['academic_year'] = Variable<String>(academicYear);
     map['alias'] = Variable<String>(alias);
+    if (!nullToAbsent || studentIdentity != null) {
+      map['student_identity'] = Variable<String>(studentIdentity);
+    }
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -1759,6 +1789,9 @@ class StudentProfile extends DataClass implements Insertable<StudentProfile> {
       sourceProfileId: Value(sourceProfileId),
       academicYear: Value(academicYear),
       alias: Value(alias),
+      studentIdentity: studentIdentity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(studentIdentity),
       updatedAt: Value(updatedAt),
     );
   }
@@ -1774,6 +1807,7 @@ class StudentProfile extends DataClass implements Insertable<StudentProfile> {
       sourceProfileId: serializer.fromJson<String>(json['sourceProfileId']),
       academicYear: serializer.fromJson<String>(json['academicYear']),
       alias: serializer.fromJson<String>(json['alias']),
+      studentIdentity: serializer.fromJson<String?>(json['studentIdentity']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -1786,6 +1820,7 @@ class StudentProfile extends DataClass implements Insertable<StudentProfile> {
       'sourceProfileId': serializer.toJson<String>(sourceProfileId),
       'academicYear': serializer.toJson<String>(academicYear),
       'alias': serializer.toJson<String>(alias),
+      'studentIdentity': serializer.toJson<String?>(studentIdentity),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -1796,6 +1831,7 @@ class StudentProfile extends DataClass implements Insertable<StudentProfile> {
     String? sourceProfileId,
     String? academicYear,
     String? alias,
+    Value<String?> studentIdentity = const Value.absent(),
     DateTime? updatedAt,
   }) => StudentProfile(
     id: id ?? this.id,
@@ -1803,6 +1839,9 @@ class StudentProfile extends DataClass implements Insertable<StudentProfile> {
     sourceProfileId: sourceProfileId ?? this.sourceProfileId,
     academicYear: academicYear ?? this.academicYear,
     alias: alias ?? this.alias,
+    studentIdentity: studentIdentity.present
+        ? studentIdentity.value
+        : this.studentIdentity,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   StudentProfile copyWithCompanion(StudentProfilesCompanion data) {
@@ -1818,6 +1857,9 @@ class StudentProfile extends DataClass implements Insertable<StudentProfile> {
           ? data.academicYear.value
           : this.academicYear,
       alias: data.alias.present ? data.alias.value : this.alias,
+      studentIdentity: data.studentIdentity.present
+          ? data.studentIdentity.value
+          : this.studentIdentity,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -1830,6 +1872,7 @@ class StudentProfile extends DataClass implements Insertable<StudentProfile> {
           ..write('sourceProfileId: $sourceProfileId, ')
           ..write('academicYear: $academicYear, ')
           ..write('alias: $alias, ')
+          ..write('studentIdentity: $studentIdentity, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -1842,6 +1885,7 @@ class StudentProfile extends DataClass implements Insertable<StudentProfile> {
     sourceProfileId,
     academicYear,
     alias,
+    studentIdentity,
     updatedAt,
   );
   @override
@@ -1853,6 +1897,7 @@ class StudentProfile extends DataClass implements Insertable<StudentProfile> {
           other.sourceProfileId == this.sourceProfileId &&
           other.academicYear == this.academicYear &&
           other.alias == this.alias &&
+          other.studentIdentity == this.studentIdentity &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -1862,6 +1907,7 @@ class StudentProfilesCompanion extends UpdateCompanion<StudentProfile> {
   final Value<String> sourceProfileId;
   final Value<String> academicYear;
   final Value<String> alias;
+  final Value<String?> studentIdentity;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
   const StudentProfilesCompanion({
@@ -1870,6 +1916,7 @@ class StudentProfilesCompanion extends UpdateCompanion<StudentProfile> {
     this.sourceProfileId = const Value.absent(),
     this.academicYear = const Value.absent(),
     this.alias = const Value.absent(),
+    this.studentIdentity = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1879,6 +1926,7 @@ class StudentProfilesCompanion extends UpdateCompanion<StudentProfile> {
     required String sourceProfileId,
     required String academicYear,
     required String alias,
+    this.studentIdentity = const Value.absent(),
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -1893,6 +1941,7 @@ class StudentProfilesCompanion extends UpdateCompanion<StudentProfile> {
     Expression<String>? sourceProfileId,
     Expression<String>? academicYear,
     Expression<String>? alias,
+    Expression<String>? studentIdentity,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -1902,6 +1951,7 @@ class StudentProfilesCompanion extends UpdateCompanion<StudentProfile> {
       if (sourceProfileId != null) 'source_profile_id': sourceProfileId,
       if (academicYear != null) 'academic_year': academicYear,
       if (alias != null) 'alias': alias,
+      if (studentIdentity != null) 'student_identity': studentIdentity,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1913,6 +1963,7 @@ class StudentProfilesCompanion extends UpdateCompanion<StudentProfile> {
     Value<String>? sourceProfileId,
     Value<String>? academicYear,
     Value<String>? alias,
+    Value<String?>? studentIdentity,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -1922,6 +1973,7 @@ class StudentProfilesCompanion extends UpdateCompanion<StudentProfile> {
       sourceProfileId: sourceProfileId ?? this.sourceProfileId,
       academicYear: academicYear ?? this.academicYear,
       alias: alias ?? this.alias,
+      studentIdentity: studentIdentity ?? this.studentIdentity,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1945,6 +1997,9 @@ class StudentProfilesCompanion extends UpdateCompanion<StudentProfile> {
     if (alias.present) {
       map['alias'] = Variable<String>(alias.value);
     }
+    if (studentIdentity.present) {
+      map['student_identity'] = Variable<String>(studentIdentity.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -1962,6 +2017,7 @@ class StudentProfilesCompanion extends UpdateCompanion<StudentProfile> {
           ..write('sourceProfileId: $sourceProfileId, ')
           ..write('academicYear: $academicYear, ')
           ..write('alias: $alias, ')
+          ..write('studentIdentity: $studentIdentity, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -10638,6 +10694,7 @@ typedef $$StudentProfilesTableCreateCompanionBuilder =
       required String sourceProfileId,
       required String academicYear,
       required String alias,
+      Value<String?> studentIdentity,
       required DateTime updatedAt,
       Value<int> rowid,
     });
@@ -10648,6 +10705,7 @@ typedef $$StudentProfilesTableUpdateCompanionBuilder =
       Value<String> sourceProfileId,
       Value<String> academicYear,
       Value<String> alias,
+      Value<String?> studentIdentity,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -10851,6 +10909,11 @@ class $$StudentProfilesTableFilterComposer
 
   ColumnFilters<String> get alias => $composableBuilder(
     column: $table.alias,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get studentIdentity => $composableBuilder(
+    column: $table.studentIdentity,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11065,6 +11128,11 @@ class $$StudentProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get studentIdentity => $composableBuilder(
+    column: $table.studentIdentity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -11118,6 +11186,11 @@ class $$StudentProfilesTableAnnotationComposer
 
   GeneratedColumn<String> get alias =>
       $composableBuilder(column: $table.alias, builder: (column) => column);
+
+  GeneratedColumn<String> get studentIdentity => $composableBuilder(
+    column: $table.studentIdentity,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -11342,6 +11415,7 @@ class $$StudentProfilesTableTableManager
                 Value<String> sourceProfileId = const Value.absent(),
                 Value<String> academicYear = const Value.absent(),
                 Value<String> alias = const Value.absent(),
+                Value<String?> studentIdentity = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StudentProfilesCompanion(
@@ -11350,6 +11424,7 @@ class $$StudentProfilesTableTableManager
                 sourceProfileId: sourceProfileId,
                 academicYear: academicYear,
                 alias: alias,
+                studentIdentity: studentIdentity,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -11360,6 +11435,7 @@ class $$StudentProfilesTableTableManager
                 required String sourceProfileId,
                 required String academicYear,
                 required String alias,
+                Value<String?> studentIdentity = const Value.absent(),
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => StudentProfilesCompanion.insert(
@@ -11368,6 +11444,7 @@ class $$StudentProfilesTableTableManager
                 sourceProfileId: sourceProfileId,
                 academicYear: academicYear,
                 alias: alias,
+                studentIdentity: studentIdentity,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),

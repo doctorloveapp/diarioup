@@ -423,6 +423,7 @@ final class DioDidupAuthService implements DidupAuthService {
     final sheet = _stringMap(raw['scheda']);
     final student = _stringMap(raw['alunno']);
     final year = _stringMap(raw['anno']);
+    final studentKey = _optionalString(student['pk']);
     return StudentProfile(
       sourceProfileId: _requiredString(sheet, 'pk'),
       displayLabel: _optionalString(student['nominativo']) ?? '',
@@ -431,6 +432,18 @@ final class DioDidupAuthService implements DidupAuthService {
       schoolMinistryCode: schoolMinistryCode,
       academicYear: _optionalString(year['anno']),
       academicYearStart: _optionalDate(year['dataInizio']),
+      studentIdentity: studentKey == null || studentKey.trim().isEmpty
+          ? null
+          : sha256
+                .convert(
+                  utf8.encode(
+                    jsonEncode([
+                      schoolMinistryCode.trim().toUpperCase(),
+                      studentKey,
+                    ]),
+                  ),
+                )
+                .toString(),
     );
   }
 

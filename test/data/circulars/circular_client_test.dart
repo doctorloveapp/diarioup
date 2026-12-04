@@ -1,11 +1,60 @@
 import 'dart:convert';
 import 'package:diarioup/diarioup.dart';
 import 'package:diarioup/src/data/circulars/circular_source.dart';
+import 'package:diarioup/src/domain/circulars/circular.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../support/fakes.dart';
+import '../../support/circular_workbook_fixture.dart';
 
 void main() {
+  test(
+    'scarica un allegato XLSX dalla stessa API senza credenziali sul file',
+    () async {
+      final workbook = circularWorkbookFixture();
+      final adapter = ScriptedAdapter((request) {
+        if (request.method == 'POST') {
+          expect(
+            request.uri.path,
+            '/famiglia/api/famiglia/downloadallegatobachecaalunno',
+          );
+          expect(request.data, {'uid': 'sheet', 'pkScheda': 'profile-1'});
+          return jsonResponse(200, {
+            'success': true,
+            'url': 'https://www.portaleargo.it/prospetto.xlsx',
+          });
+        }
+        expect(
+          request.headers.keys.map((header) => header.toLowerCase()),
+          isNot(contains('authorization')),
+        );
+        expect(
+          request.headers.keys.map((header) => header.toLowerCase()),
+          isNot(contains('cookie')),
+        );
+        return ResponseBody.fromBytes(workbook, 200);
+      });
+      final network = DidupNetworkClient.create(
+        config: testProtocolConfig(),
+        dio: Dio()..httpClientAdapter = adapter,
+      );
+      addTearDown(network.dio.close);
+      final client = DidupClient(
+        networkClient: network,
+        sessionStore: MemorySessionStore(
+          testSession(expiresAt: DateTime.utc(2030)),
+        ),
+      );
+      final bytes = await client.downloadCircularAttachment(
+        profileId: 'profile-1',
+        attachmentId: 'sheet',
+        studentBoard: true,
+        format: CircularAttachmentFormat.xlsx,
+      );
+      expect(bytes, orderedEquals(workbook));
+    },
+  );
+
   test(
     'storici separati, allegati multipli e nessuna conferma ufficiale',
     () async {
@@ -134,10 +183,11 @@ void main() {
         ),
       );
       expect(
-        await client.downloadCircularPdf(
+        await client.downloadCircularAttachment(
           profileId: 'profile-1',
           attachmentId: 'file',
           studentBoard: false,
+          format: CircularAttachmentFormat.pdf,
         ),
         bytes,
       );
@@ -177,10 +227,11 @@ void main() {
           sessionStore: MemorySessionStore(
             testSession(expiresAt: DateTime.utc(2030)),
           ),
-        ).downloadCircularPdf(
+        ).downloadCircularAttachment(
           profileId: 'profile-1',
           attachmentId: 'file',
           studentBoard: false,
+          format: CircularAttachmentFormat.pdf,
         ),
         throwsA(isA<InvalidPayloadFailure>()),
       );
@@ -219,10 +270,11 @@ void main() {
             sessionStore: MemorySessionStore(
               testSession(expiresAt: DateTime.utc(2030)),
             ),
-          ).downloadCircularPdf(
+          ).downloadCircularAttachment(
             profileId: 'profile-1',
             attachmentId: 'file',
             studentBoard: false,
+            format: CircularAttachmentFormat.pdf,
           ),
           throwsA(isA<CompatibilityFailure>()),
         );

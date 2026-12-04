@@ -274,7 +274,18 @@ final class _CircularsPageState extends ConsumerState<CircularsPage> {
                       selected: {_view},
                       onSelectionChanged: (v) {
                         FocusScope.of(context).unfocus();
-                        setState(() => _view = v.single);
+                        setState(() {
+                          _view = v.single;
+                          if (_view == 0) {
+                            _queryController.clear();
+                            _query = '';
+                            _category = null;
+                            _topic = null;
+                            _period = null;
+                            _unread = false;
+                            _saved = false;
+                          }
+                        });
                       },
                     ),
                   const SizedBox(height: DiarioUpSpacing.md),
@@ -370,6 +381,9 @@ final class _CircularsPageState extends ConsumerState<CircularsPage> {
 
   Widget _card(BuildContext context, CircularSearchHit hit) {
     final c = hit.circular;
+    final attachment = c.attachments
+        .where((file) => file.id == hit.attachmentId)
+        .firstOrNull;
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: DiarioUpSpacing.md,
@@ -423,15 +437,21 @@ final class _CircularsPageState extends ConsumerState<CircularsPage> {
                 if (hit.attachmentId != null && hit.page != null)
                   TextButton.icon(
                     onPressed: () => context.pushNamed(
-                      'circular-pdf',
+                      'circular-attachment',
                       pathParameters: {
                         'circularId': c.id,
                         'attachmentId': hit.attachmentId!,
                       },
                       queryParameters: {'page': '${hit.page}'},
                     ),
-                    icon: const Icon(Icons.picture_as_pdf_outlined),
-                    label: Text('${hit.attachmentName} · pagina ${hit.page}'),
+                    icon: Icon(
+                      attachment?.format == CircularAttachmentFormat.xlsx
+                          ? Icons.table_chart_outlined
+                          : Icons.picture_as_pdf_outlined,
+                    ),
+                    label: Text(
+                      '${hit.attachmentName} · ${CircularCopy.attachmentPosition(attachment, hit.page!)}',
+                    ),
                   ),
                 if (c.attachments.isNotEmpty)
                   Text(
@@ -764,10 +784,14 @@ final class _CircularCalendarState extends ConsumerState<CircularCalendar> {
               child: ListTile(
                 title: Text(e.description),
                 subtitle: Text(
-                  '${e.topic.label}${e.hasTime ? ' · ${e.startsAt!.hour.toString().padLeft(2, '0')}:${e.startsAt!.minute.toString().padLeft(2, '0')}' : ''}${e.page != null ? ' · PDF pagina ${e.page}' : ''}${e.confirmedLocally ? ' · ${CircularCopy.confirmedDate}' : ''}',
+                  '${e.topic.label}${e.hasTime ? ' · ${e.startsAt!.hour.toString().padLeft(2, '0')}:${e.startsAt!.minute.toString().padLeft(2, '0')}' : ''}'
+                  '${e.page != null ? ' · ${CircularCopy.attachmentPosition(widget.circulars.where((c) => c.id == e.circularId).firstOrNull?.attachments.where((a) => a.id == e.attachmentId).firstOrNull, e.page!)}' : ''}'
+                  '${e.confirmedLocally ? ' · ${CircularCopy.confirmedDate}' : ''}',
                 ),
                 onTap: () => context.pushNamed(
-                  e.attachmentId == null ? 'circular-detail' : 'circular-pdf',
+                  e.attachmentId == null
+                      ? 'circular-detail'
+                      : 'circular-attachment',
                   pathParameters: {
                     'circularId': e.circularId,
                     if (e.attachmentId != null) 'attachmentId': e.attachmentId!,

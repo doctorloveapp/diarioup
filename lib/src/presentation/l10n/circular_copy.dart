@@ -1,3 +1,5 @@
+import '../../domain/circulars/circular.dart';
+
 abstract final class CircularCopy {
   static const title = 'Circolari';
   static const chronological = 'Recenti';
@@ -10,14 +12,14 @@ abstract final class CircularCopy {
   static const cancel = 'Annulla';
   static const deleteError = 'Eliminazione non riuscita. Riprova.';
   static String confirmLocalDeletion(int count) =>
-      'Le circolari selezionate ($count) e i relativi PDF saranno rimossi '
+      'Le circolari selezionate ($count) e i relativi allegati saranno rimossi '
       'solo da questo telefono per liberare spazio. Nessun dato sarà inviato '
       'a DidUP e nessun contenuto sarà cancellato dal portale.';
   static String deleted(int count) => count == 1
       ? 'Circolare rimossa dal telefono.'
       : '$count circolari rimosse dal telefono.';
   static const calendar = 'Calendario';
-  static const search = 'Cerca anche nel testo dei PDF';
+  static const search = 'Cerca anche nel testo degli allegati';
   static const clearSearch = 'Cancella ricerca';
   static const unread = 'Da leggere';
   static const saved = 'Salvate';
@@ -30,8 +32,8 @@ abstract final class CircularCopy {
       'Nessuna comunicazione ancora archiviata per questo profilo.';
   static const noResults = 'Nessuna corrispondenza nei contenuti indicizzati.';
   static const searchError = 'Ricerca locale non disponibile. Riprova.';
-  static String archiveSummary(int notices, int pdfs) =>
-      '$notices comunicazioni archiviate · $pdfs PDF disponibili offline';
+  static String archiveSummary(int notices, int attachments) =>
+      '$notices comunicazioni archiviate · $attachments allegati disponibili offline';
   static const syncError =
       'Sincronizzazione circolari non riuscita. I contenuti già presenti sono conservati.';
   static const sync = 'Aggiorna circolari';
@@ -42,12 +44,21 @@ abstract final class CircularCopy {
   static const queued = 'In coda: download automatico';
   static const downloading = 'Download ed elaborazione in corso';
   static const indexed = 'Disponibile offline e ricercabile';
-  static const unreadable = 'PDF disponibile, testo non leggibile';
+  static const unreadable = 'Allegato disponibile, testo non indicizzato';
   static const unsupported =
       'Formato non supportato: consultalo sul portale ufficiale';
   static const failed = 'Download o elaborazione non riusciti';
   static const retry = 'Riprova';
-  static const openPdf = 'Apri PDF';
+  static const openAttachment = 'Apri allegato';
+  static const workbookError = 'Impossibile leggere il foglio di calcolo.';
+  static const emptySheet = 'Il foglio non contiene celle compilate.';
+  static const chooseSheet = 'Foglio';
+  static String attachmentPosition(
+    CircularAttachment? attachment,
+    int number,
+  ) => attachment?.format == CircularAttachmentFormat.xlsx
+      ? 'foglio $number'
+      : 'pagina $number';
   static const saveCopy = 'Salva una copia';
   static const localRead = 'Letta in DiarioUp';
   static const markUnread = 'Segna da leggere';

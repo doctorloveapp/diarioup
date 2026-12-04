@@ -9,6 +9,13 @@ import '../providers/app_providers.dart';
 
 enum _TimetableView { professor, subject }
 
+final _recoverableSubjectsProvider = FutureProvider.autoDispose
+    .family<int, String>((ref, profileId) async {
+      await ref.watch(timetableProvider(profileId).future);
+      final repository = await ref.watch(timetableRepositoryProvider.future);
+      return repository.recoverableSubjects(profileId);
+    });
+
 final class TimetablePage extends ConsumerStatefulWidget {
   const TimetablePage({
     required this.profileId,
@@ -27,6 +34,7 @@ final class _TimetablePageState extends ConsumerState<TimetablePage> {
   final _horizontalController = ScrollController();
   final _verticalController = ScrollController();
   var _view = _TimetableView.professor;
+  var _restoring = false;
 
   @override
   void dispose() {
@@ -38,6 +46,9 @@ final class _TimetablePageState extends ConsumerState<TimetablePage> {
   @override
   Widget build(BuildContext context) {
     final timetable = ref.watch(timetableProvider(widget.profileId));
+    final recoverable =
+        ref.watch(_recoverableSubjectsProvider(widget.profileId)).valueOrNull ??
+        0;
     return ColoredBox(
       color: Theme.of(context).scaffoldBackgroundColor,
       child: Column(
@@ -96,6 +107,17 @@ final class _TimetablePageState extends ConsumerState<TimetablePage> {
               },
             ),
           ),
+          if (recoverable > 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: DiarioUpSpacing.md,
+              ),
+              child: OutlinedButton.icon(
+                onPressed: _restoring ? null : _restoreSubjects,
+                icon: const Icon(Icons.restore),
+                label: const Text(AppCopy.timetableRestore),
+              ),
+            ),
           Expanded(
             child: timetable.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -109,6 +131,40 @@ final class _TimetablePageState extends ConsumerState<TimetablePage> {
         ],
       ),
     );
+  }
+
+  Future<void> _restoreSubjects() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text(AppCopy.timetableRestore),
+        content: const Text(AppCopy.timetableRestoreBody),
+        scrollable: true,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text(AppCopy.timetableRestore),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    setState(() => _restoring = true);
+    try {
+      final repository = await ref.read(timetableRepositoryProvider.future);
+      final count = await repository.restoreSubjects(widget.profileId);
+      if (!mounted) return;
+      ref.invalidate(_recoverableSubjectsProvider(widget.profileId));
+      _showMessage(AppCopy.timetableRestored(count));
+    } on Object {
+      if (mounted) _showMessage(AppCopy.timetableSaveError);
+    } finally {
+      if (mounted) setState(() => _restoring = false);
+    }
   }
 
   Widget _buildTable(List<TimetableEntry> entries) {

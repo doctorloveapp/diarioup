@@ -96,9 +96,9 @@ final appRouterProvider = Provider<GoRouter>((Ref ref) {
             ),
             routes: [
               GoRoute(
-                path: 'pdf/:attachmentId',
-                name: 'circular-pdf',
-                builder: (context, state) => CircularPdfPage(
+                path: 'allegato/:attachmentId',
+                name: 'circular-attachment',
+                builder: (context, state) => CircularAttachmentPage(
                   profileId: ref
                       .read(appFlowProvider)
                       .activeProfile!

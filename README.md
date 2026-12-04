@@ -5,7 +5,7 @@ database locale cifrato. La UI legge esclusivamente dal database locale e resta
 utilizzabile offline. Password, contenuti scolastici e log tecnici non vengono
 inviati a servizi di analisi.
 
-Versione corrente: **1.9.1+21**.
+Versione corrente: **1.9.2+22**.
 
 La release usa l'API Famiglia Web su `didattica.portaleargo.it/famiglia/api/`,
 con versione protocollo **4.1.0** e `os-type: WEB`. Sostituisce gli endpoint
@@ -122,14 +122,16 @@ mostrate tutte le comunicazioni restituite per il profilo. La categoria original
 rimane distinta dagli argomenti assegnati localmente. Il numero viene mostrato
 solo se esplicitamente riconoscibile nel testo come «Circolare n. …».
 
-I PDF originali vengono scaricati automaticamente, estratti e indicizzati senza
-aprire le schede. **Letta** e **Salvata** sono stati locali: nessuna azione della
+Gli allegati PDF e XLSX vengono scaricati e indicizzati automaticamente. Per
+gli XLSX, **Apri allegato** permette di scegliere un foglio e leggere le celle
+anche offline. **Letta** e **Salvata** sono stati locali: nessuna azione della
 funzione invia presa visione, adesione o altra conferma ufficiale ad Argo.
-Ricerca, filtri, argomenti, calendario e apertura dei PDF scaricati funzionano
+Ricerca, filtri, argomenti, calendario e apertura degli allegati scaricati funzionano
 offline. La ricerca FTS5 ignora maiuscole e accenti, dà più peso al titolo rispetto
-al testo degli allegati e mostra il PDF e la pagina pertinenti.
+al testo degli allegati e indica la pagina PDF o il foglio XLSX pertinente.
+Passando da **Argomento** a **Recenti**, i filtri vengono azzerati.
 
-Da **Scaduti** puoi rimuovere una o più circolari e i relativi PDF dal telefono.
+Da **Scaduti** puoi rimuovere una o più circolari e i relativi allegati dal telefono.
 Compaiono solo le circolari con almeno una data operativa certa e tutte le date
 certe passate, secondo il calendario di Roma. DiarioUp conserva un riferimento
 locale per profilo e revisione. Scarica di nuovo la circolare se riceve una
@@ -161,14 +163,23 @@ impedirne la consegna. L'app non esegue un servizio permanente di download quand
 in primo piano. Vengono pianificati fino a 256 avvisi futuri, ricalcolati alle
 successive aperture e sincronizzazioni.
 
-Metadati, PDF originali (BLOB), testo delle pagine, stati e FTS5 sono conservati
+Metadati, allegati originali (BLOB), testo di pagine e fogli, stati e FTS5 sono conservati
 nello stesso database cifrato, migrato dalla versione 4 alla 5. Non viene creata
 una cartella di PDF persistenti in chiaro. Il rendering Android usa un file
 temporaneo nell'area privata, cancellato al termine; eventuali residui da un
 arresto improvviso vengono rimossi all'avvio. **Salva una copia** esporta soltanto
 su richiesta attraverso il selettore di sistema. Limiti: 20 MiB per documento,
 120 pagine, 3 milioni di caratteri estratti per PDF, archivio originali 250 MiB.
-I documenti non PDF vengono segnalati come non supportati.
+Gli XLSX vengono letti sul dispositivo in sola lettura. Vengono mostrati
+i valori salvati nel file, compresi i risultati delle formule già calcolate.
+L'app non esegue formule e non apre collegamenti esterni. Gli altri formati
+vengono segnalati come non supportati.
+
+L'orario conserva materie e colori per l'alunno e per l'anno scolastico anche
+quando Argo restituisce una nuova scheda. Se un orario precedente compatibile
+è ancora sul telefono, in **Orario** appare **Recupera materie precedenti**.
+Il recupero su conferma completa le celle vuote. La migrazione 6 → 7 aggiunge
+il riferimento all'identità dell'alunno conservando i dati esistenti.
 
 Integrazione verificata sul codice di
 [`DanielVd/portaleargo-api`, commit 78e5c71](https://github.com/DanielVd/portaleargo-api/tree/78e5c71423685cec1469bc3c8ed0d9d8d3e8ac0f):

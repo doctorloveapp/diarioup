@@ -57,7 +57,9 @@ class CircularPdfChannel(private val activity: Activity, messenger: BinaryMessen
                         .substringAfterLast('/').substringAfterLast('\\').take(180)
                     activity.startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "application/pdf"
+                        type = if (name.endsWith(".xlsx", ignoreCase = true))
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                        else "application/pdf"
                         putExtra(Intent.EXTRA_TITLE, name)
                     }, 19001)
                 }

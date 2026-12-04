@@ -9,6 +9,7 @@ final class StudentProfile {
     this.academicYear,
     this.academicYearStart,
     this.schoolClassLabel,
+    this.studentIdentity,
   });
 
   final String sourceProfileId;
@@ -18,4 +19,5 @@ final class StudentProfile {
   final String? academicYear;
   final DateTime? academicYearStart;
   final String? schoolClassLabel;
+  final String? studentIdentity;
 }

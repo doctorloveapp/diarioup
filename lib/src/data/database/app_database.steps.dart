@@ -3502,12 +3502,467 @@ class Shape28 extends i0.VersionedTable {
       columnsByName['revision']! as i1.GeneratedColumn<String>;
 }
 
+final class Schema7 extends i0.VersionedSchema {
+  Schema7({required super.database}) : super(version: 7);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    circularSearch,
+    localUsers,
+    argoConnections,
+    studentProfiles,
+    subjects,
+    sourceRecords,
+    homeworkItems,
+    deadlines,
+    completions,
+    reminders,
+    syncStates,
+    homeworkIdentityMappings,
+    diagnosticEntries,
+    schoolTimetableEntries,
+    circularRecords,
+    circularFiles,
+    circularLocalStates,
+    circularCalendarEvents,
+    circularSettings,
+    circularDeletionMarkers,
+    profilesByConnectionYear,
+    subjectsByProfileYear,
+    sourceRecordsByProfileDay,
+    homeworkByProfileState,
+    homeworkByProfileSubject,
+    deadlinesBySourceDue,
+    deadlinesByPersonalDue,
+    timetableByProfileDayPeriod,
+  ];
+  late final Shape22 circularSearch = Shape22(
+    source: i0.VersionedVirtualTable(
+      entityName: 'circular_search',
+      moduleAndArgs:
+          'fts5(profile_id UNINDEXED, circular_id UNINDEXED, attachment_id UNINDEXED, page UNINDEXED, number, title, body, attachment_text, tokenize = \'unicode61 remove_diacritics 2\')',
+      columns: [
+        _column_128,
+        _column_129,
+        _column_130,
+        _column_131,
+        _column_132,
+        _column_133,
+        _column_134,
+        _column_135,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape11 localUsers = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'local_users',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_60,
+        _column_61,
+        _column_62,
+        _column_63,
+        _column_64,
+        _column_65,
+        _column_66,
+        _column_67,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 argoConnections = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'argo_connections',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(id)',
+        'UNIQUE(user_id, school_ministry_code)',
+      ],
+      columns: [
+        _column_60,
+        _column_68,
+        _column_69,
+        _column_70,
+        _column_71,
+        _column_72,
+        _column_73,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape29 studentProfiles = Shape29(
+    source: i0.VersionedTable(
+      entityName: 'student_profiles',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(id)',
+        'UNIQUE(connection_id, source_profile_id)',
+      ],
+      columns: [
+        _column_60,
+        _column_74,
+        _column_75,
+        _column_76,
+        _column_77,
+        _column_154,
+        _column_73,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 subjects = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'subjects',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(id)',
+        'UNIQUE(profile_id, academic_year, name)',
+      ],
+      columns: [
+        _column_60,
+        _column_78,
+        _column_76,
+        _column_79,
+        _column_80,
+        _column_81,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape14 sourceRecords = Shape14(
+    source: i0.VersionedTable(
+      entityName: 'source_records',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(id)',
+        'UNIQUE(profile_id, source_primary_key)',
+      ],
+      columns: [
+        _column_60,
+        _column_78,
+        _column_82,
+        _column_83,
+        _column_84,
+        _column_85,
+        _column_73,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape15 homeworkItems = Shape15(
+    source: i0.VersionedTable(
+      entityName: 'homework_items',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_60,
+        _column_78,
+        _column_86,
+        _column_87,
+        _column_88,
+        _column_89,
+        _column_90,
+        _column_91,
+        _column_92,
+        _column_93,
+        _column_94,
+        _column_95,
+        _column_96,
+        _column_73,
+        _column_97,
+        _column_98,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 deadlines = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'deadlines',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_60,
+        _column_99,
+        _column_100,
+        _column_101,
+        _column_102,
+        _column_103,
+        _column_104,
+        _column_105,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape16 completions = Shape16(
+    source: i0.VersionedTable(
+      entityName: 'completions',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(user_id, homework_id)'],
+      columns: [
+        _column_68,
+        _column_106,
+        _column_107,
+        _column_108,
+        _column_109,
+        _column_73,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape17 reminders = Shape17(
+    source: i0.VersionedTable(
+      entityName: 'reminders',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_60, _column_68, _column_106, _column_110, _column_111],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape18 syncStates = Shape18(
+    source: i0.VersionedTable(
+      entityName: 'sync_states',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(profile_id)'],
+      columns: [
+        _column_78,
+        _column_112,
+        _column_113,
+        _column_114,
+        _column_115,
+        _column_116,
+        _column_117,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape19 homeworkIdentityMappings = Shape19(
+    source: i0.VersionedTable(
+      entityName: 'homework_identity_mappings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(profile_id, source_record_id, nested_identity)',
+      ],
+      columns: [
+        _column_78,
+        _column_118,
+        _column_88,
+        _column_119,
+        _column_95,
+        _column_73,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape20 diagnosticEntries = Shape20(
+    source: i0.VersionedTable(
+      entityName: 'diagnostic_entries',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_60, _column_120, _column_121, _column_122],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape21 schoolTimetableEntries = Shape21(
+    source: i0.VersionedTable(
+      entityName: 'school_timetable_entries',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_60,
+        _column_78,
+        _column_123,
+        _column_124,
+        _column_125,
+        _column_126,
+        _column_127,
+        _column_73,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape23 circularRecords = Shape23(
+    source: i0.VersionedTable(
+      entityName: 'circular_records',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(profile_id, source_id)'],
+      columns: [
+        _column_136,
+        _column_137,
+        _column_138,
+        _column_139,
+        _column_140,
+        _column_141,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape24 circularFiles = Shape24(
+    source: i0.VersionedTable(
+      entityName: 'circular_files',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(profile_id, circular_id, source_id)'],
+      columns: [
+        _column_136,
+        _column_142,
+        _column_137,
+        _column_80,
+        _column_139,
+        _column_143,
+        _column_144,
+        _column_145,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape25 circularLocalStates = Shape25(
+    source: i0.VersionedTable(
+      entityName: 'circular_local_states',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(profile_id, circular_id)'],
+      columns: [_column_136, _column_142, _column_146, _column_147],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape26 circularCalendarEvents = Shape26(
+    source: i0.VersionedTable(
+      entityName: 'circular_calendar_events',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(profile_id, event_id)'],
+      columns: [_column_136, _column_148, _column_142, _column_149],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape27 circularSettings = Shape27(
+    source: i0.VersionedTable(
+      entityName: 'circular_settings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(profile_id)'],
+      columns: [
+        _column_136,
+        _column_150,
+        _column_151,
+        _column_152,
+        _column_153,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape28 circularDeletionMarkers = Shape28(
+    source: i0.VersionedTable(
+      entityName: 'circular_deletion_markers',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(profile_id, source_id, revision)'],
+      columns: [_column_136, _column_137, _column_139],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index profilesByConnectionYear = i1.Index(
+    'profiles_by_connection_year',
+    'CREATE INDEX profiles_by_connection_year ON student_profiles (connection_id, academic_year)',
+  );
+  final i1.Index subjectsByProfileYear = i1.Index(
+    'subjects_by_profile_year',
+    'CREATE INDEX subjects_by_profile_year ON subjects (profile_id, academic_year)',
+  );
+  final i1.Index sourceRecordsByProfileDay = i1.Index(
+    'source_records_by_profile_day',
+    'CREATE INDEX source_records_by_profile_day ON source_records (profile_id, record_day)',
+  );
+  final i1.Index homeworkByProfileState = i1.Index(
+    'homework_by_profile_state',
+    'CREATE INDEX homework_by_profile_state ON homework_items (profile_id, source_state)',
+  );
+  final i1.Index homeworkByProfileSubject = i1.Index(
+    'homework_by_profile_subject',
+    'CREATE INDEX homework_by_profile_subject ON homework_items (profile_id, subject_id)',
+  );
+  final i1.Index deadlinesBySourceDue = i1.Index(
+    'deadlines_by_source_due',
+    'CREATE INDEX deadlines_by_source_due ON deadlines (source_due_on)',
+  );
+  final i1.Index deadlinesByPersonalDue = i1.Index(
+    'deadlines_by_personal_due',
+    'CREATE INDEX deadlines_by_personal_due ON deadlines (personal_due_on)',
+  );
+  final i1.Index timetableByProfileDayPeriod = i1.Index(
+    'timetable_by_profile_day_period',
+    'CREATE UNIQUE INDEX timetable_by_profile_day_period ON school_timetable_entries (profile_id, weekday, period)',
+  );
+}
+
+class Shape29 extends i0.VersionedTable {
+  Shape29({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get connectionId =>
+      columnsByName['connection_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get sourceProfileId =>
+      columnsByName['source_profile_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get academicYear =>
+      columnsByName['academic_year']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get alias =>
+      columnsByName['alias']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get studentIdentity =>
+      columnsByName['student_identity']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get updatedAt =>
+      columnsByName['updated_at']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_154(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'student_identity',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
   required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
+  required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -3536,6 +3991,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from5To6(migrator, schema);
         return 6;
+      case 6:
+        final schema = Schema7(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from6To7(migrator, schema);
+        return 7;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -3548,6 +4008,7 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
   required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
+  required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
@@ -3555,5 +4016,6 @@ i1.OnUpgrade stepByStep({
     from3To4: from3To4,
     from4To5: from4To5,
     from5To6: from5To6,
+    from6To7: from6To7,
   ),
 );

@@ -50,7 +50,7 @@ final class AppDatabase extends _$AppDatabase {
   final Uuid _uuid;
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -80,7 +80,13 @@ final class AppDatabase extends _$AppDatabase {
       if (from < 6 && to >= 6) {
         await migrator.createTable(circularDeletionMarkers);
       }
-      if (to > 6) {
+      if (from < 7 && to >= 7) {
+        await migrator.addColumn(
+          studentProfiles,
+          studentProfiles.studentIdentity,
+        );
+      }
+      if (to > 7) {
         throw StateError('Migrazione database non definita: $from -> $to');
       }
     },
@@ -197,6 +203,9 @@ final class AppDatabase extends _$AppDatabase {
                 ? 'unknown'
                 : academicYear,
             alias: profile.displayLabel,
+            studentIdentity: Value(
+              profile.studentIdentity ?? existing?.studentIdentity,
+            ),
             updatedAt: now,
           ),
         );
@@ -284,22 +293,143 @@ final class AppDatabase extends _$AppDatabase {
       final existing = await (select(
         schoolTimetableEntries,
       )..where((table) => table.profileId.equals(profile.id))).get();
-      if (existing.isNotEmpty) return;
-      for (final entry in entries) {
-        await into(schoolTimetableEntries).insert(
-          SchoolTimetableEntriesCompanion.insert(
-            id: '${profile.id}:${entry.id}',
-            profileId: profile.id,
-            weekday: entry.weekday.isoValue,
-            period: entry.period,
-            professorName: entry.professorName,
-            subjectName: Value<String?>(entry.subjectName),
-            subjectColorValue: Value<int?>(entry.subjectColorValue),
-            updatedAt: entry.updatedAt.toUtc(),
+      if (existing.isEmpty) {
+        await batch((batch) {
+          batch.insertAll(schoolTimetableEntries, [
+            for (final entry in entries)
+              SchoolTimetableEntriesCompanion.insert(
+                id: '${profile.id}:${entry.id}',
+                profileId: profile.id,
+                weekday: entry.weekday.isoValue,
+                period: entry.period,
+                professorName: entry.professorName,
+                subjectName: Value(entry.subjectName),
+                subjectColorValue: Value(entry.subjectColorValue),
+                updatedAt: entry.updatedAt.toUtc(),
+              ),
+          ]);
+        });
+      }
+      if (profile.studentIdentity != null &&
+          profile.academicYear != 'unknown') {
+        final latest = await _priorTimetableAssignments(profile, legacy: false);
+        await _copyTimetableSubjects(profile.id, latest, onlyMissing: false);
+      }
+    });
+  }
+
+  Future<int> recoverableTimetableSubjects(String sourceProfileId) async {
+    final profile = await _profileBySourceId(sourceProfileId);
+    if (profile == null) return 0;
+    final prior = await _priorTimetableAssignments(profile, legacy: true);
+    return (await _matchingTimetableCells(
+      profile.id,
+      prior,
+      onlyMissing: true,
+    )).length;
+  }
+
+  Future<int> restoreTimetableSubjects(String sourceProfileId) =>
+      transaction(() async {
+        final profile = await _profileBySourceId(sourceProfileId);
+        if (profile == null) return 0;
+        final prior = await _priorTimetableAssignments(profile, legacy: true);
+        return _copyTimetableSubjects(profile.id, prior, onlyMissing: true);
+      });
+
+  Future<List<SchoolTimetableEntry>> _priorTimetableAssignments(
+    StudentProfile profile, {
+    required bool legacy,
+  }) async {
+    if (profile.academicYear == 'unknown' ||
+        profile.alias.trim().isEmpty && legacy) {
+      return [];
+    }
+    final matching =
+        select(studentProfiles).join([
+            innerJoin(
+              schoolTimetableEntries,
+              schoolTimetableEntries.profileId.equalsExp(studentProfiles.id),
+            ),
+          ])
+          ..where(
+            studentProfiles.id.equals(profile.id).not() &
+                studentProfiles.connectionId.equals(profile.connectionId) &
+                studentProfiles.academicYear.equals(profile.academicYear) &
+                schoolTimetableEntries.subjectName.isNotNull() &
+                (legacy
+                    ? studentProfiles.studentIdentity.isNull() &
+                          studentProfiles.alias.trim().lower().equals(
+                            profile.alias.trim().toLowerCase(),
+                          )
+                    : studentProfiles.studentIdentity.equals(
+                        profile.studentIdentity!,
+                      )),
+          )
+          ..orderBy([OrderingTerm.desc(schoolTimetableEntries.updatedAt)]);
+    final rows = (await matching.get())
+        .map((row) => row.readTable(schoolTimetableEntries))
+        .toList();
+    // Legacy profiles have no verified student identifier. Offer a manual
+    // recovery only when there is a single plausible source on this phone.
+    if (legacy && rows.map((row) => row.profileId).toSet().length > 1) {
+      return [];
+    }
+    return rows;
+  }
+
+  Future<List<(SchoolTimetableEntry, SchoolTimetableEntry)>>
+  _matchingTimetableCells(
+    String profileId,
+    List<SchoolTimetableEntry> prior, {
+    required bool onlyMissing,
+  }) async {
+    if (prior.isEmpty) return [];
+    final newest = <(int, int, String), SchoolTimetableEntry>{};
+    for (final source in prior) {
+      newest.putIfAbsent((
+        source.weekday,
+        source.period,
+        source.professorName,
+      ), () => source);
+    }
+    final cells = await (select(
+      schoolTimetableEntries,
+    )..where((table) => table.profileId.equals(profileId))).get();
+    return [
+      for (final cell in cells)
+        if (newest[(cell.weekday, cell.period, cell.professorName)]
+            case final source?)
+          if (cell.subjectName == null ||
+              !onlyMissing && source.updatedAt.isAfter(cell.updatedAt))
+            (cell, source),
+    ];
+  }
+
+  Future<int> _copyTimetableSubjects(
+    String profileId,
+    List<SchoolTimetableEntry> prior, {
+    required bool onlyMissing,
+  }) async {
+    final matches = await _matchingTimetableCells(
+      profileId,
+      prior,
+      onlyMissing: onlyMissing,
+    );
+    await batch((batch) {
+      for (final (cell, source) in matches) {
+        batch.update(
+          schoolTimetableEntries,
+          SchoolTimetableEntriesCompanion(
+            subjectName: Value(source.subjectName),
+            subjectColorValue: Value(source.subjectColorValue),
+            updatedAt: Value(source.updatedAt),
           ),
+          where: (table) => table.id.equals(cell.id),
         );
       }
     });
+    return matches.length;
   }
 
   Stream<List<domain.TimetableEntry>> watchTimetable(
@@ -346,19 +476,46 @@ final class AppDatabase extends _$AppDatabase {
     }
     final profile = await _profileBySourceId(sourceProfileId);
     if (profile == null) throw StateError('Profilo locale non inizializzato.');
-    final changed =
-        await (update(schoolTimetableEntries)..where(
-              (table) =>
-                  table.id.equals(entryId) & table.profileId.equals(profile.id),
-            ))
-            .write(
-              SchoolTimetableEntriesCompanion(
-                subjectName: Value<String?>(normalizedSubject),
-                subjectColorValue: Value<int?>(subjectColorValue),
-                updatedAt: Value<DateTime>(DateTime.now().toUtc()),
-              ),
-            );
-    if (changed != 1) throw StateError('Cella orario non disponibile.');
+    await transaction(() async {
+      final cell =
+          await (select(schoolTimetableEntries)..where(
+                (table) =>
+                    table.id.equals(entryId) &
+                    table.profileId.equals(profile.id),
+              ))
+              .getSingleOrNull();
+      if (cell == null) throw StateError('Cella orario non disponibile.');
+      final matchingProfiles = {profile.id};
+      if (profile.studentIdentity != null &&
+          profile.academicYear != 'unknown') {
+        final linked =
+            await (select(studentProfiles)..where(
+                  (table) =>
+                      table.studentIdentity.equals(profile.studentIdentity!) &
+                      table.connectionId.equals(profile.connectionId) &
+                      table.academicYear.equals(profile.academicYear),
+                ))
+                .get();
+        matchingProfiles.addAll(linked.map((item) => item.id));
+      }
+      // Apply one edit to all established sheets in the same transaction:
+      // Drift timestamps have second precision, so timestamps alone cannot
+      // resolve two edits made during the same second.
+      await (update(schoolTimetableEntries)..where(
+            (table) =>
+                table.profileId.isIn(matchingProfiles) &
+                table.weekday.equals(cell.weekday) &
+                table.period.equals(cell.period) &
+                table.professorName.equals(cell.professorName),
+          ))
+          .write(
+            SchoolTimetableEntriesCompanion(
+              subjectName: Value(normalizedSubject),
+              subjectColorValue: Value(subjectColorValue),
+              updatedAt: Value(DateTime.now().toUtc()),
+            ),
+          );
+    });
   }
 
   Future<void> _setProfileCustomizationPath(

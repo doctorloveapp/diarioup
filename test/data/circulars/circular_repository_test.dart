@@ -9,6 +9,8 @@ import 'package:diarioup/src/domain/circulars/circular.dart';
 import 'package:diarioup/src/data/circulars/circular_repository.dart';
 import 'package:diarioup/src/data/circulars/circular_source.dart';
 import 'package:diarioup/src/data/circulars/circular_notifications.dart';
+import 'package:diarioup/src/data/database/app_database.dart'
+    show CircularFilesCompanion;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +19,7 @@ import 'package:diarioup/src/presentation/pages/circulars_page.dart';
 import 'package:diarioup/src/presentation/l10n/circular_copy.dart';
 import 'package:diarioup/src/presentation/providers/circular_providers.dart';
 import '../../support/fakes.dart';
+import '../../support/circular_workbook_fixture.dart';
 
 const first = Circular(
   id: 'board:first',
@@ -153,6 +156,129 @@ AppDatabase openEncryptedArchive(File file, String key) => AppDatabase(
 );
 
 void main() {
+  test(
+    'scarica e indicizza XLSX già classificato come non supportato e lo riapre offline',
+    () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await addProfile(db);
+      final profileId = await db.internalProfileId('profile-1');
+      const notice = Circular(
+        id: 'notice-xlsx',
+        title: 'Indicazioni per gli studenti',
+        body: 'Vedere il prospetto.',
+        category: 'Comunicazioni',
+        revision: 'r1',
+        attachments: [
+          CircularAttachment(
+            id: 'sheet',
+            revision: 'r1',
+            name: 'prospetto.XLSX',
+          ),
+        ],
+      );
+      await db
+          .into(db.circularFiles)
+          .insert(
+            CircularFilesCompanion.insert(
+              profileId: profileId,
+              circularId: notice.id,
+              sourceId: 'sheet',
+              name: notice.attachments.single.name,
+              revision: 'r1',
+              status: 'unsupported',
+            ),
+          );
+      final source = FakeCircularSource()
+        ..records = [notice]
+        ..bytes = circularWorkbookFixture();
+      final repo = makeRepository(
+        db,
+        source,
+        activeSession(),
+        FakeCircularNotifications(),
+      );
+      await repo.synchronize('profile-1');
+      expect(source.downloads, 1);
+      final archived = (await repo.watch('profile-1').first).single;
+      expect(archived.category, 'Comunicazioni');
+      expect(archived.topics, contains(CircularTopic.payment));
+      expect(archived.attachments.single.status, AttachmentStatus.indexed);
+      final hit = (await repo.search('profile-1', 'didattico')).single;
+      expect(hit.attachmentId, 'sheet');
+      expect(hit.page, 1);
+      source.offline = true;
+      final workbook = await repo.readWorkbook('profile-1', notice.id, 'sheet');
+      expect(workbook.map((sheet) => sheet.name), ['Quote', 'Orari']);
+      expect(workbook.first.rows.single.number, 3);
+      expect(
+        workbook.first.rows.single.cells[0],
+        'Pagamento quota laboratorio',
+      );
+      expect(workbook.first.rows.single.cells[2], 'Materiale didattico');
+      expect(workbook.first.rows.single.cells[3], '16/12/2026');
+      expect(workbook.last.rows.single.cells, {1: '5', 2: 'VERO'});
+      expect(source.downloads, 1);
+    },
+  );
+
+  testWidgets('Recenti azzera la categoria selezionata in Argomento', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(600, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const records = [
+      Circular(
+        id: 'new',
+        title: 'Prima circolare',
+        body: '',
+        revision: 'r1',
+        category: 'Famiglie',
+        topics: [CircularTopic.payment],
+      ),
+      Circular(
+        id: 'old',
+        title: 'Seconda circolare',
+        body: '',
+        revision: 'r1',
+        category: 'Scuola',
+        topics: [CircularTopic.other],
+      ),
+    ];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          circularsProvider(
+            'profile-1',
+          ).overrideWith((_) => Stream.value(records)),
+          circularSyncProvider('profile-1').overrideWith((_) async {}),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(body: CircularsPage(profileId: 'profile-1')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SegmentedButton<int>),
+        matching: find.text(CircularCopy.topics),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(CircularCopy.category));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Scuola'));
+    await tester.pumpAndSettle();
+    expect(find.text('Altro (1)'), findsOneWidget);
+    expect(find.text('Pagamenti e scadenze (1)'), findsNothing);
+    await tester.tap(find.text(CircularCopy.chronological));
+    await tester.pumpAndSettle();
+    expect(find.text('Prima circolare'), findsOneWidget);
+    expect(find.text('Seconda circolare'), findsOneWidget);
+  });
+
   testWidgets('Date da verificare offre la data e la conferma di rimozione', (
     tester,
   ) async {
@@ -419,7 +545,7 @@ void main() {
         everyElement(AttachmentStatus.unreadable),
       );
       expect(
-        await repo.pdfBytes('profile-1', second.id, 'file-1'),
+        await repo.attachmentBytes('profile-1', second.id, 'file-1'),
         orderedEquals(pdfBytes),
       );
       expect(await repo.search('profile-1', 'attivita'), isEmpty);
@@ -506,7 +632,7 @@ void main() {
       expect(persisted.read, isTrue);
       expect(persisted.saved, isTrue);
       expect(
-        await repo.pdfBytes('profile-1', second.id, 'file-1'),
+        await repo.attachmentBytes('profile-1', second.id, 'file-1'),
         orderedEquals(pdfBytes),
       );
       source.records = [];
@@ -549,7 +675,7 @@ void main() {
     repo = makeRepository(db, source, sessions, notifications);
     expect((await repo.search('profile-1', 'attivita')).single.page, 1);
     expect(
-      await repo.pdfBytes('profile-1', second.id, 'file-1'),
+      await repo.attachmentBytes('profile-1', second.id, 'file-1'),
       orderedEquals(pdfBytes),
     );
   });
@@ -617,7 +743,7 @@ void main() {
       await repo.synchronize('profile-1');
       await repo.setSaved('profile-1', second.id, true);
       expect(
-        await repo.pdfBytes('profile-1', second.id, 'file-1'),
+        await repo.attachmentBytes('profile-1', second.id, 'file-1'),
         hasLength(source.bytes!.length),
       );
       final before = await file.length();

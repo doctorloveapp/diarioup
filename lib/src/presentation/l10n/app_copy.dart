@@ -49,6 +49,10 @@ abstract final class AppCopy {
   static const String timetableSubjectHint = 'Es. Matematica';
   static const String timetableEmptySubject = 'Da assegnare';
   static const String timetableSaved = 'Lezione aggiornata';
+  static const String timetableRestore = 'Recupera materie precedenti';
+  static const String timetableRestoreBody =
+      'Sul telefono è presente un orario precedente per questo nominativo e anno scolastico. Recupera le materie solo se riconosci il profilo. Le lezioni già assegnate resteranno invariate.';
+  static String timetableRestored(int count) => 'Lezioni recuperate: $count';
   static const String timetableSaveError =
       'Impossibile aggiornare la lezione. Riprova.';
   static const String timetableLoadError =

@@ -12,6 +12,7 @@ import '../auth/session_store.dart';
 import '../database/app_database.dart';
 import 'circular_analysis.dart';
 import 'circular_source.dart';
+import 'circular_workbook_reader.dart';
 import 'circular_notifications.dart';
 
 final class LocalCircularRepository implements CircularRepository {
@@ -270,7 +271,11 @@ final class LocalCircularRepository implements CircularRepository {
               final existing = old
                   .where((f) => f.sourceId == attachment.id)
                   .firstOrNull;
-              if (existing?.revision == attachment.revision) continue;
+              if (existing?.revision == attachment.revision &&
+                  !(existing?.status == AttachmentStatus.unsupported.name &&
+                      attachment.format != null)) {
+                continue;
+              }
               await database
                   .into(database.circularFiles)
                   .insertOnConflictUpdate(
@@ -280,7 +285,7 @@ final class LocalCircularRepository implements CircularRepository {
                       sourceId: attachment.id,
                       name: attachment.name,
                       revision: attachment.revision,
-                      status: attachment.isPdf
+                      status: attachment.format != null
                           ? AttachmentStatus.queued.name
                           : AttachmentStatus.unsupported.name,
                       // The original and index belong to the previous revision.
@@ -380,8 +385,24 @@ final class LocalCircularRepository implements CircularRepository {
           }
           List<CircularPage> pages;
           try {
-            pages = await pdf.extract(bytes);
-          } on Exception {
+            pages = switch (file.format) {
+              CircularAttachmentFormat.pdf => await pdf.extract(bytes),
+              CircularAttachmentFormat.xlsx => [
+                for (final (index, sheet) in (await readCircularWorkbook(
+                  bytes,
+                )).indexed)
+                  CircularPage(
+                    number: index + 1,
+                    text: [
+                      sheet.name,
+                      for (final row in sheet.rows)
+                        row.cells.values.join(' · '),
+                    ].join('\n'),
+                  ),
+              ],
+              null => const [],
+            };
+          } on Object {
             pages = const [];
           }
           await _guard(profileId, account, generation);
@@ -496,7 +517,7 @@ final class LocalCircularRepository implements CircularRepository {
             ))
             .go();
         final pendingPdf = circular.attachments.any(
-          (a) => a.isPdf && a.status != AttachmentStatus.indexed,
+          (a) => a.format != null && a.status != AttachmentStatus.indexed,
         );
         final explicitCorrection =
             RegExp(
@@ -885,7 +906,7 @@ final class LocalCircularRepository implements CircularRepository {
       _state(profileId, circularId, saved: value);
 
   @override
-  Future<Uint8List> pdfBytes(
+  Future<Uint8List> attachmentBytes(
     String profileId,
     String circularId,
     String attachmentId,
@@ -901,10 +922,19 @@ final class LocalCircularRepository implements CircularRepository {
             ))
             .getSingleOrNull();
     if (row?.original == null) {
-      throw const InvalidPayloadFailure('PDF non disponibile offline.');
+      throw const InvalidPayloadFailure('Allegato non disponibile offline.');
     }
     return row!.original!;
   }
+
+  @override
+  Future<CircularWorkbook> readWorkbook(
+    String profileId,
+    String circularId,
+    String attachmentId,
+  ) async => readCircularWorkbook(
+    await attachmentBytes(profileId, circularId, attachmentId),
+  );
 
   @override
   Future<CircularPreferences> preferences(String profileId) async {

@@ -172,20 +172,25 @@ final class _CircularDetailPageState extends ConsumerState<CircularDetailPage> {
                                 children: [
                                   TextButton.icon(
                                     onPressed: () => context.pushNamed(
-                                      'circular-pdf',
+                                      'circular-attachment',
                                       pathParameters: {
                                         'circularId': circular.id,
                                         'attachmentId': attachment.id,
                                       },
                                     ),
-                                    icon: const Icon(
-                                      Icons.picture_as_pdf_outlined,
+                                    icon: Icon(
+                                      attachment.format ==
+                                              CircularAttachmentFormat.xlsx
+                                          ? Icons.table_chart_outlined
+                                          : Icons.picture_as_pdf_outlined,
                                     ),
-                                    label: const Text(CircularCopy.openPdf),
+                                    label: const Text(
+                                      CircularCopy.openAttachment,
+                                    ),
                                   ),
                                   TextButton.icon(
                                     onPressed: () => _act((r) async {
-                                      final bytes = await r.pdfBytes(
+                                      final bytes = await r.attachmentBytes(
                                         widget.profileId,
                                         circular.id,
                                         attachment.id,
@@ -233,12 +238,12 @@ final class _CircularDetailPageState extends ConsumerState<CircularDetailPage> {
                               : '${circularDate(context, event.startsAt!)}${event.endsAt != null ? ' – ${circularDate(context, event.endsAt!)}' : ''}${event.hasTime ? ' · ${event.startsAt!.hour.toString().padLeft(2, '0')}:${event.startsAt!.minute.toString().padLeft(2, '0')}' : ''}',
                         ),
                         subtitle: Text(
-                          '${event.evidence}${event.page == null ? '' : '\nPDF pagina ${event.page}'}${event.confirmedLocally ? '\n${CircularCopy.confirmedDate}' : ''}',
+                          '${event.evidence}${event.page == null ? '' : '\n${CircularCopy.attachmentPosition(circular.attachments.where((a) => a.id == event.attachmentId).firstOrNull, event.page!)}'}${event.confirmedLocally ? '\n${CircularCopy.confirmedDate}' : ''}',
                         ),
                         onTap: event.attachmentId == null
                             ? null
                             : () => context.pushNamed(
-                                'circular-pdf',
+                                'circular-attachment',
                                 pathParameters: {
                                   'circularId': circular.id,
                                   'attachmentId': event.attachmentId!,

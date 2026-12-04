@@ -45,7 +45,22 @@ final class CircularAttachment {
   final AttachmentStatus status;
   final List<CircularPage> pages;
   final int size;
-  bool get isPdf => name.toLowerCase().endsWith('.pdf');
+  CircularAttachmentFormat? get format =>
+      CircularAttachmentFormat.fromName(name);
+}
+
+enum CircularAttachmentFormat {
+  pdf,
+  xlsx;
+
+  static CircularAttachmentFormat? fromName(String name) {
+    final normalized = name.trim().toLowerCase();
+    return switch (normalized.split('.').last) {
+      'pdf' when normalized.endsWith('.pdf') => pdf,
+      'xlsx' when normalized.endsWith('.xlsx') => xlsx,
+      _ => null,
+    };
+  }
 }
 
 final class CircularPage {
@@ -213,7 +228,12 @@ abstract interface class CircularRepository {
   );
   Future<void> setRead(String profileId, String circularId, bool value);
   Future<void> setSaved(String profileId, String circularId, bool value);
-  Future<Uint8List> pdfBytes(
+  Future<Uint8List> attachmentBytes(
+    String profileId,
+    String circularId,
+    String attachmentId,
+  );
+  Future<CircularWorkbook> readWorkbook(
     String profileId,
     String circularId,
     String attachmentId,
@@ -225,4 +245,21 @@ abstract interface class CircularRepository {
   );
   Future<void> reconcileNotifications(String profileId);
   Future<void> suspend();
+}
+
+typedef CircularWorkbook = List<CircularSheet>;
+
+final class CircularSheet {
+  const CircularSheet({required this.name, required this.rows});
+
+  final String name;
+  final List<CircularSheetRow> rows;
+}
+
+final class CircularSheetRow {
+  const CircularSheetRow(this.number, this.cells);
+
+  final int number;
+  // Zero-based column positions, preserving gaps between populated cells.
+  final Map<int, String> cells;
 }

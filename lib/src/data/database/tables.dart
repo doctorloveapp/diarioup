@@ -43,6 +43,7 @@ class StudentProfiles extends Table {
   TextColumn get sourceProfileId => text()();
   TextColumn get academicYear => text()();
   TextColumn get alias => text()();
+  TextColumn get studentIdentity => text().nullable()();
   DateTimeColumn get updatedAt => dateTime()();
 
   @override

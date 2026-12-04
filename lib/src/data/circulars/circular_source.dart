@@ -130,10 +130,11 @@ final class DidupCircularSource implements CircularSource {
     Circular circular,
     CircularAttachment attachment,
     CancelToken token,
-  ) => client.downloadCircularPdf(
+  ) => client.downloadCircularAttachment(
     profileId: profileId,
     attachmentId: attachment.id,
     studentBoard: circular.studentBoard,
+    format: attachment.format ?? (throw const InvalidPayloadFailure()),
     cancelToken: token,
   );
 }
