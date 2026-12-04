@@ -56,4 +56,5 @@ void configureEncryptedDatabase(
   database.select('select count(*) from sqlite_master');
   database.execute('pragma foreign_keys = on');
   database.execute('pragma secure_delete = on');
+  database.execute('pragma encrypt_temp_db = on');
 }

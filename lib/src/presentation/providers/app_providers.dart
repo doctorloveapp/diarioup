@@ -49,6 +49,7 @@ import '../../domain/use_cases/authenticate_with_didup.dart';
 import '../../domain/use_cases/share_homework.dart';
 import '../../domain/use_cases/check_for_app_update.dart';
 import '../../domain/timetable/timetable_entry.dart';
+import 'circular_providers.dart';
 
 final appEnvironmentProvider = Provider<AppEnvironment>(
   (Ref ref) => AppEnvironment.fromDartDefines(),
@@ -142,7 +143,33 @@ final timetableProvider = StreamProvider.family<List<TimetableEntry>, String>((
 });
 
 final reminderServiceProvider = Provider<ReminderService>(
-  (Ref ref) => LocalReminderService(),
+  (Ref ref) => ref.watch(nativeReminderServiceProvider),
+);
+
+final nativeReminderServiceProvider = Provider<LocalReminderService>((ref) {
+  final service = LocalReminderService();
+  ref.onDispose(service.notificationResponses.close);
+  return service;
+});
+
+final didupNetworkProvider = Provider<DidupNetworkClient>((ref) {
+  final environment = ref.watch(appEnvironmentProvider);
+  if (!environment.hasDidupConfiguration) throw const CompatibilityFailure();
+  final network = DidupNetworkClient.create(
+    config: DidupProtocolConfig(
+      oauthClientId: environment.didupOauthClientId,
+      redirectUri: Uri.parse(environment.didupRedirectUri),
+      clientVersion: environment.didupClientVersion,
+    ),
+  );
+  ref.onDispose(network.dio.close);
+  return network;
+});
+final didupClientProvider = Provider<DidupClient>(
+  (ref) => DidupClient(
+    networkClient: ref.watch(didupNetworkProvider),
+    sessionStore: ref.watch(sessionStoreProvider),
+  ),
 );
 
 final reminderCoordinatorProvider = FutureProvider<ReminderCoordinator>((
@@ -170,17 +197,11 @@ final didupRepositoryProvider = FutureProvider<DidupRepository>((
   final normalizer = HomeworkNormalizer(
     identityRegistry: DriftHomeworkIdentityRegistry(database: database),
   );
-  final config = DidupProtocolConfig(
-    oauthClientId: environment.didupOauthClientId,
-    redirectUri: Uri.parse(environment.didupRedirectUri),
-    clientVersion: environment.didupClientVersion,
-  );
-  final network = DidupNetworkClient.create(config: config);
-  ref.onDispose(network.dio.close);
+  final network = ref.watch(didupNetworkProvider);
   final sessionStore = ref.watch(sessionStoreProvider);
   return DidupRepositoryImpl(
     authService: DioDidupAuthService(networkClient: network),
-    client: DidupClient(networkClient: network, sessionStore: sessionStore),
+    client: ref.watch(didupClientProvider),
     database: database,
     sessionStore: sessionStore,
     normalizer: normalizer,
@@ -309,6 +330,10 @@ final appDataEraserProvider = FutureProvider<AppDataEraser>((Ref ref) async {
     databaseKeyStore: ref.watch(databaseKeyStoreProvider),
     sessionStore: ref.watch(sessionStoreProvider),
     reminderService: ref.watch(reminderServiceProvider),
+    beforeErasure: () async {
+      await ref.read(circularRepositoryProvider).asData?.value.suspend();
+      await ref.read(circularPdfProvider).clearTemporaryFiles();
+    },
   );
 });
 

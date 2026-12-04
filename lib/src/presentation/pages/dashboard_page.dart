@@ -26,6 +26,9 @@ import '../widgets/manual_entry_dialogs.dart';
 import '../widgets/subjects_panel.dart';
 import 'settings_page.dart';
 import 'timetable_page.dart';
+import 'circulars_page.dart';
+import '../providers/circular_providers.dart';
+import '../l10n/circular_copy.dart';
 
 final class DashboardPage extends ConsumerStatefulWidget {
   const DashboardPage({super.key});
@@ -62,6 +65,7 @@ final class _DashboardPageState extends ConsumerState<DashboardPage>
     final profileId = ref.read(appFlowProvider).activeProfile?.sourceProfileId;
     if (profileId != null) {
       ref.invalidate(reminderBootstrapProvider(profileId));
+      ref.invalidate(circularSyncProvider(profileId));
       _scheduleUpdateCheck(profileId);
     }
   }
@@ -86,6 +90,7 @@ final class _DashboardPageState extends ConsumerState<DashboardPage>
               ?.value;
     if (profileId != null) {
       ref.watch(reminderBootstrapProvider(profileId));
+      ref.watch(circularSyncProvider(profileId));
       if (customization?.checkUpdates == true) {
         _scheduleUpdateCheck(profileId);
       }
@@ -100,6 +105,9 @@ final class _DashboardPageState extends ConsumerState<DashboardPage>
       profileId == null
           ? const SizedBox.shrink()
           : SubjectsPanel(profileId: profileId),
+      profileId == null
+          ? const SizedBox.shrink()
+          : CircularsPage(profileId: profileId),
       profileId == null
           ? const SizedBox.shrink()
           : TimetablePage(
@@ -119,7 +127,7 @@ final class _DashboardPageState extends ConsumerState<DashboardPage>
       ),
     ];
     return Scaffold(
-      appBar: _selectedIndex == 2
+      appBar: _selectedIndex == 3
           ? null
           : AppBar(
               title: const BrandMark(compact: true),
@@ -181,41 +189,53 @@ final class _DashboardPageState extends ConsumerState<DashboardPage>
                 ),
               ],
             ),
-      body: _selectedIndex == 2
+      body: _selectedIndex == 3
           ? pages[_selectedIndex]
           : _DashboardBackground(
               imageBytes: backgroundImage,
               child: SafeArea(child: pages[_selectedIndex]),
             ),
-      bottomNavigationBar: _selectedIndex == 2
+      bottomNavigationBar: _selectedIndex == 3
           ? null
-          : NavigationBar(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: (index) {
-                setState(() => _selectedIndex = index);
-              },
-              destinations: const <NavigationDestination>[
-                NavigationDestination(
-                  icon: Icon(Icons.calendar_today_outlined),
-                  selectedIcon: Icon(Icons.calendar_today_rounded),
-                  label: AppCopy.agenda,
+          : SafeArea(
+              top: false,
+              child: NavigationBar(
+                labelPadding: const EdgeInsets.symmetric(
+                  horizontal: DiarioUpSpacing.xs,
                 ),
-                NavigationDestination(
-                  icon: Icon(Icons.menu_book_outlined),
-                  selectedIcon: Icon(Icons.menu_book_rounded),
-                  label: AppCopy.subjects,
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.calendar_view_week_outlined),
-                  selectedIcon: Icon(Icons.calendar_view_week_rounded),
-                  label: AppCopy.timetable,
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.settings_outlined),
-                  selectedIcon: Icon(Icons.settings_rounded),
-                  label: AppCopy.settings,
-                ),
-              ],
+                selectedIndex: _selectedIndex,
+                onDestinationSelected: (index) {
+                  setState(() => _selectedIndex = index);
+                },
+                destinations: const <NavigationDestination>[
+                  NavigationDestination(
+                    icon: Icon(Icons.calendar_today_outlined),
+                    selectedIcon: Icon(Icons.calendar_today_rounded),
+                    label: AppCopy.agenda,
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.menu_book_outlined),
+                    selectedIcon: Icon(Icons.menu_book_rounded),
+                    label: AppCopy.subjects,
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.campaign_outlined),
+                    selectedIcon: Icon(Icons.campaign),
+                    label: CircularCopy.title,
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.calendar_view_week_outlined),
+                    selectedIcon: Icon(Icons.calendar_view_week_rounded),
+                    label: AppCopy.timetable,
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.settings_outlined),
+                    selectedIcon: Icon(Icons.settings_rounded),
+                    label: AppCopy.settingsTab,
+                    tooltip: AppCopy.settings,
+                  ),
+                ],
+              ),
             ),
     );
   }
@@ -286,7 +306,7 @@ final class _DashboardPageState extends ConsumerState<DashboardPage>
   }
 
   void _openProfilePhotoSettings() {
-    setState(() => _selectedIndex = 3);
+    setState(() => _selectedIndex = 4);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final targetContext = _profilePhotoSettingsKey.currentContext;
       if (!mounted || targetContext == null) return;
@@ -302,6 +322,7 @@ final class _DashboardPageState extends ConsumerState<DashboardPage>
   }
 
   Future<void> _signOut() async {
+    await ref.read(circularRepositoryProvider).asData?.value.suspend();
     final profileId = ref.read(appFlowProvider).activeProfile?.sourceProfileId;
     if (profileId != null) {
       final coordinator = await ref.read(reminderCoordinatorProvider.future);

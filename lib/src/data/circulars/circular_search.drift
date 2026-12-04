@@ -1,0 +1,5 @@
+CREATE VIRTUAL TABLE circular_search USING fts5(
+  profile_id UNINDEXED, circular_id UNINDEXED, attachment_id UNINDEXED,
+  page UNINDEXED, number, title, body, attachment_text,
+  tokenize = 'unicode61 remove_diacritics 2'
+);

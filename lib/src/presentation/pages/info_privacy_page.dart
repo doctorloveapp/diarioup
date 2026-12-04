@@ -277,5 +277,6 @@ final class _DiagnosticEventsCard extends StatelessWidget {
     DiagnosticCode.shareFailed => 'Condivisione non riuscita',
     DiagnosticCode.exportFailed => 'Esportazione non riuscita',
     DiagnosticCode.deletionFailed => 'Cancellazione non completata',
+    DiagnosticCode.circularSearchFallback => 'Ricerca circolari: modalità locale compatibile',
   };
 }

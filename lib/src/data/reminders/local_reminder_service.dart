@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -20,6 +21,9 @@ final class LocalReminderService implements ReminderService {
       'Hai attività da controllare in DiarioUp';
 
   final FlutterLocalNotificationsPlugin _plugin;
+  FlutterLocalNotificationsPlugin get notificationPlugin => _plugin;
+  final notificationResponses = StreamController<String>.broadcast();
+  String? launchPayload;
   Future<void>? _initialization;
   late tz.Location _location;
 
@@ -55,9 +59,17 @@ final class LocalReminderService implements ReminderService {
     );
     final initialized = await _plugin.initialize(
       settings: const InitializationSettings(android: android, iOS: ios),
+      onDidReceiveNotificationResponse: (response) {
+        final payload = response.payload;
+        if (payload != null) notificationResponses.add(payload);
+      },
     );
     if (initialized != true) {
       throw StateError('Notification service initialization failed');
+    }
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp == true) {
+      launchPayload = launch?.notificationResponse?.payload;
     }
   }
 
@@ -142,7 +154,7 @@ final class LocalReminderService implements ReminderService {
     // quindi il valore corrente del dispositivo, non quello del primo avvio.
     _location = await _deviceLocation();
     tz.setLocalLocation(_location);
-    await _plugin.cancelAll();
+    await cancelAll();
     for (final entry in entries) {
       final scheduledDate = tz.TZDateTime(
         _location,
@@ -179,6 +191,9 @@ final class LocalReminderService implements ReminderService {
   @override
   Future<void> cancelAll() async {
     await initialize();
-    await _plugin.cancelAll();
+    // Namespace isolation: homework recalculation must preserve circular alerts.
+    for (final request in await _plugin.pendingNotificationRequests()) {
+      if (request.payload == 'agenda') await _plugin.cancel(id: request.id);
+    }
   }
 }

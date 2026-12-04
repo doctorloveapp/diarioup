@@ -10,6 +10,8 @@ import '../pages/login_page.dart';
 import '../pages/onboarding_page.dart';
 import '../pages/privacy_notice_page.dart';
 import '../pages/startup_page.dart';
+import '../pages/circular_detail_page.dart';
+import '../pages/circular_pdf_page.dart';
 
 abstract final class AppRoutes {
   static const String startup = '/startup';
@@ -82,6 +84,34 @@ final appRouterProvider = Provider<GoRouter>((Ref ref) {
         path: AppRoutes.dashboard,
         builder: (context, state) => const DashboardPage(),
         routes: <RouteBase>[
+          GoRoute(
+            path: 'circular/:circularId',
+            name: 'circular-detail',
+            builder: (context, state) => CircularDetailPage(
+              profileId: ref
+                  .read(appFlowProvider)
+                  .activeProfile!
+                  .sourceProfileId,
+              circularId: state.pathParameters['circularId']!,
+            ),
+            routes: [
+              GoRoute(
+                path: 'pdf/:attachmentId',
+                name: 'circular-pdf',
+                builder: (context, state) => CircularPdfPage(
+                  profileId: ref
+                      .read(appFlowProvider)
+                      .activeProfile!
+                      .sourceProfileId,
+                  circularId: state.pathParameters['circularId']!,
+                  attachmentId: state.pathParameters['attachmentId']!,
+                  initialPage:
+                      int.tryParse(state.uri.queryParameters['page'] ?? '') ??
+                      1,
+                ),
+              ),
+            ],
+          ),
           GoRoute(
             path: 'homework/:homeworkId',
             name: AppRoutes.homeworkDetailName,

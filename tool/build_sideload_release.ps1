@@ -1,6 +1,7 @@
 param(
     [ValidateSet("production")]
-    [string]$Environment = "production"
+    [string]$Environment = "production",
+    [switch]$SkipClean
 )
 
 $ErrorActionPreference = "Stop"
@@ -43,9 +44,11 @@ $flutterArguments = @(
     "--dart-define=DIDUP_CLIENT_VERSION=$clientVersion"
 )
 
-& flutter clean
-if ($LASTEXITCODE -ne 0) {
-    throw "La pulizia della build Flutter e terminata con codice $LASTEXITCODE."
+if (-not $SkipClean) {
+    & flutter clean
+    if ($LASTEXITCODE -ne 0) {
+        throw "La pulizia della build Flutter e terminata con codice $LASTEXITCODE."
+    }
 }
 
 & flutter pub get

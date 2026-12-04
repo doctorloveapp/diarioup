@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/auth/student_profile.dart';
 import '../providers/app_providers.dart';
+import '../providers/circular_providers.dart';
 
 final class AppFlowState {
   const AppFlowState({
@@ -58,10 +59,12 @@ final class AppFlowController extends Notifier<AppFlowState> {
   }
 
   Future<void> authenticate(StudentProfile profile) async {
+    await ref.read(circularRepositoryProvider).asData?.value.suspend();
     final repository = await ref.read(didupRepositoryProvider.future);
     await repository.rememberActiveProfile(profile.sourceProfileId);
     // A new login for the same child must not reuse a cached sync failure.
     ref.invalidate(syncProfileProvider(profile.sourceProfileId));
+    ref.invalidate(circularSyncProvider(profile.sourceProfileId));
     state = state.copyWith(onboardingCompleted: true, activeProfile: profile);
   }
 

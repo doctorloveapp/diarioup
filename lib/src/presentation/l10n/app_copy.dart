@@ -32,6 +32,7 @@ abstract final class AppCopy {
   static const String timetable = 'Orario';
   static const String timetableHour = 'Ora';
   static const String settings = 'Impostazioni';
+  static const String settingsTab = 'Impost.';
   static const String checkUpdates = 'Controlla aggiornamenti';
   static const String checkUpdatesBody =
       'Verifica in background se è disponibile una nuova versione.';

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
@@ -9,12 +10,29 @@ import '../presentation/l10n/app_copy.dart';
 import '../presentation/providers/app_providers.dart';
 import '../presentation/routing/app_router.dart';
 import '../domain/profile/profile_customization.dart';
+import '../presentation/providers/circular_providers.dart';
+import '../domain/circulars/circular.dart';
 
 final class DiarioUpApp extends ConsumerWidget {
   const DiarioUpApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(circularNotificationPayloadProvider, (previous, next) {
+      final payload = next.asData?.value;
+      if (payload?.startsWith('circular:') == true) {
+        ref.read(pendingCircularPayloadProvider.notifier).state = payload;
+      }
+    });
+    ref.listen(pendingCircularPayloadProvider, (previous, next) {
+      if (next != null) unawaited(_openCircular(ref, next));
+    });
+    ref.listen(appFlowProvider, (previous, next) {
+      final payload = ref.read(pendingCircularPayloadProvider);
+      if (!next.isRestoring && payload != null && next.isAuthenticated) {
+        unawaited(_openCircular(ref, payload));
+      }
+    });
     final router = ref.watch(appRouterProvider);
     final profileId = ref.watch(
       appFlowProvider.select((state) => state.activeProfile?.sourceProfileId),
@@ -56,5 +74,35 @@ final class DiarioUpApp extends ConsumerWidget {
         );
       },
     );
+  }
+
+  Future<void> _openCircular(WidgetRef ref, String payload) async {
+    final profileId = ref.read(appFlowProvider).activeProfile?.sourceProfileId;
+    if (profileId == null) return;
+    final parts = payload.split(':');
+    if (parts.length != 3 || parts[1] != circularHash(profileId)) {
+      ref.read(pendingCircularPayloadProvider.notifier).state = null;
+      return;
+    }
+    ref.read(pendingCircularPayloadProvider.notifier).state = null;
+    try {
+      final repository = await ref.read(circularRepositoryProvider.future);
+      final circulars = await repository.watch(profileId).first;
+      final circular = circulars
+          .where((c) => circularHash(c.id) == parts[2])
+          .firstOrNull;
+      if (circular != null &&
+          ref.read(appFlowProvider).activeProfile?.sourceProfileId ==
+              profileId) {
+        ref
+            .read(appRouterProvider)
+            .goNamed(
+              'circular-detail',
+              pathParameters: {'circularId': circular.id},
+            );
+      }
+    } on Object {
+      /* Never display content belonging to an inaccessible profile. */
+    }
   }
 }

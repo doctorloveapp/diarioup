@@ -1,5 +1,58 @@
 # DiarioUp — Manuale di test su dispositivo Android
 
+## Circolari — collaudo 1.9.0+20
+
+Installare con `adb install -r dist/DiarioUp-1.9.0+20-release.apk`: non
+disinstallare e non usare `pm clear`. Verificare che il diario, le note e gli
+stati di completamento già presenti siano conservati.
+
+1. Aprire **Circolari**. Attendere la sincronizzazione dei due storici. Controllare
+   messaggi senza allegati, con uno e con più PDF. Non toccare alcun comando di
+   presa visione sul portale: in DiarioUp lettura e salvataggio sono solo locali.
+2. Senza aprire le singole schede, attendere il completamento automatico della
+   coda. Controllare stato di download e numero di allegati ricercabili. Cercare
+   una parola presente soltanto in un PDF: il risultato deve indicare file e pagina.
+3. Cercare una parola presente anche in un titolo: la corrispondenza nel titolo
+   deve precedere quella nel solo allegato. Provare accenti, più parole e segni
+   di punteggiatura; verificare una sola scheda per comunicazione.
+4. Controllare **Da leggere**, **Salvate**, **Categoria**, **Periodo**, filtri per
+   argomento e vista **Per argomento**. Le categorie originali non devono cambiare.
+5. Aprire un PDF originale e navigarne le pagine; provare zoom e **Salva una copia**
+   annullando il selettore se non si desidera esportarlo. Il documento non deve
+   essere ricreato da DiarioUp. Una scansione deve essere ricercabile dopo OCR;
+   le sue date rimangono prudentemente **Da verificare**.
+6. Attivare temporaneamente modalità aereo, chiudere e riaprire: lista, ricerca,
+   calendario e PDF già scaricati devono restare consultabili. Ripristinare la
+   connettività originale al termine. La coda deve riprendere automaticamente.
+7. Nel **Calendario**, navigare i mesi, selezionare un giorno e aprire la relativa
+   circolare o pagina PDF. Confrontare le date con l'originale: pubblicazione e
+   firma non devono diventare scadenze. Verificare i periodi di chiusura e i casi
+   segnalati come **Da verificare**.
+8. Aprire le impostazioni notifiche della sezione: l'interruttore parte OFF.
+   Attivarlo e concedere il permesso Android; controllare gli eventi futuri già
+   presenti e quelli importati in seguito. Modificare l'anticipo da 3 a 0 e
+   verificare che la data nel testo resti quella effettiva dell'evento.
+9. Spegnere l'interruttore: annullare solo gli avvisi delle circolari. I promemoria
+   dei compiti devono restare. Ripristinare l'impostazione desiderata dall'utente.
+10. Quando è disponibile una scadenza adatta al collaudo, verificare ricezione
+    con app chiusa, offline dopo la programmazione e dopo riavvio, e apertura
+    della circolare dal tap. Non effettuare arresto forzato: Android può impedire
+    gli allarmi finché non si riapre l'app. Le notifiche sono inesatte e possono
+    essere ritardate dalle restrizioni di batteria del produttore.
+
+Non eliminare dati del profilo reale per provare la pulizia: eseguire quel caso
+soltanto con un profilo sintetico o un dispositivo dedicato. I test automatici
+usano esclusivamente fixture sintetiche e non dimostrano l'accesso a DidUP reale.
+
+Sul Galaxy S26, l'aggiornamento dalla 1.8.1 ha mantenuto il diario. Al collaudo
+del 4 dicembre 2026 la Bacheca riportava 112 comunicazioni e 171 PDF offline.
+Il calendario mostrava cinque giorni contrassegnati nella griglia visibile.
+Dopo aver disattivato la rete e riaperto l'app, l'archivio riportava gli stessi
+conteggi e un PDF originale si apriva correttamente. La connettività è stata
+ripristinata al termine. La ricerca di una parola presente solo nel PDF è
+coperta dal test dell'interfaccia con dati sintetici. Restano da verificare sul
+telefono una scansione OCR reale e la consegna di una notifica dopo il riavvio.
+
 Questa procedura valida le Fasi 1.4 e 1.5 su un telefono fisico Android 9 o
 successivo. Usare esclusivamente account e dati per i quali si dispone
 dell'autorizzazione. Password, token, cookie e chiavi di firma non devono essere

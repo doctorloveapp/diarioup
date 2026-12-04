@@ -20,6 +20,7 @@ enum DiagnosticCode {
   shareFailed,
   exportFailed,
   deletionFailed,
+  circularSearchFallback,
 }
 
 final class DiagnosticEvent {

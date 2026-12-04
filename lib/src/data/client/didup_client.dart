@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
@@ -65,6 +66,155 @@ final class DidupClient {
   Future<void> logout() async {
     await _sessionStore.clear();
     await _network.clearTransientCookies();
+  }
+
+  /// Strict allowlist: this adapter cannot call official acknowledgements.
+  Future<Map<String, Object?>> readCirculars({
+    required String profileId,
+    required bool studentBoard,
+  }) => _circularRead(
+    profileId,
+    studentBoard ? 'famiglia/storicobachecaalunno' : 'famiglia/storicobacheca',
+    {'pkScheda': profileId},
+  );
+
+  Future<Map<String, Object?>> _circularRead(
+    String profileId,
+    String route,
+    Map<String, String> body,
+  ) async {
+    try {
+      var session = await _requireSession();
+      Future<Response<Object?>> request() {
+        final profile = session.profiles[profileId];
+        if (profile == null) throw const PermissionDeniedFailure();
+        return _dio.postUri<Object?>(
+          _config.apiUri(route),
+          data: body,
+          options: Options(headers: _sessionHeaders(session, profile)),
+        );
+      }
+
+      var response = await _network.readRetry.run(request);
+      if (response.statusCode == 401) {
+        session = await _refreshOnce(session, force: true);
+        response = await _network.readRetry.run(request);
+      }
+      _throwForStatus(response);
+      final result = _stringMap(response.data);
+      if (result['success'] != true) throw const InvalidPayloadFailure();
+      return result;
+    } on DioException catch (error) {
+      throw transportFailure(error);
+    }
+  }
+
+  Future<Uint8List> downloadCircularPdf({
+    required String profileId,
+    required String attachmentId,
+    required bool studentBoard,
+    CancelToken? cancelToken,
+    void Function(int, int)? onProgress,
+  }) async {
+    // Signed URLs are memory-only and are resolved again for every retry.
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final result = await _circularRead(
+        profileId,
+        studentBoard
+            ? 'famiglia/downloadallegatobachecaalunno'
+            : 'famiglia/downloadallegatobacheca',
+        {'uid': attachmentId, if (studentBoard) 'pkScheda': profileId},
+      );
+      final uri = Uri.tryParse(_optionalString(result['url']) ?? '');
+      if (uri == null ||
+          uri.scheme != 'https' ||
+          uri.hasPort ||
+          uri.userInfo.isNotEmpty ||
+          !(uri.host == 'portaleargo.it' ||
+              uri.host.endsWith('.portaleargo.it') ||
+              uri.host == 'argosoft.it' ||
+              uri.host.endsWith('.argosoft.it'))) {
+        throw const CompatibilityFailure('Host allegati non verificato.');
+      }
+      // Separate transport, with NO bearer, cookies or authenticated interceptors.
+      final download = Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 60),
+          followRedirects: false,
+          responseType: ResponseType.stream,
+          headers: const {'accept-encoding': 'identity'},
+          validateStatus: (_) => true,
+        ),
+      );
+      // Reuse injectable transport for contract tests, without its interceptors.
+      download.httpClientAdapter = _dio.httpClientAdapter;
+      try {
+        var target = uri;
+        Response<ResponseBody>? response;
+        for (var redirects = 0; redirects < 5; redirects++) {
+          response = await download.getUri<ResponseBody>(
+            target,
+            cancelToken: cancelToken,
+          );
+          if (!const [301, 302, 303, 307, 308].contains(response.statusCode)) {
+            break;
+          }
+          final location = response.headers.value('location');
+          await response.data?.stream.listen((_) {}).cancel();
+          if (location == null) throw const InvalidPayloadFailure();
+          final next = target.resolve(location);
+          if (next.scheme != 'https' ||
+              next.host != uri.host ||
+              next.hasPort ||
+              next.userInfo.isNotEmpty) {
+            throw const CompatibilityFailure();
+          }
+          target = next;
+        }
+        if (response?.statusCode == 401 || response?.statusCode == 403) {
+          await response?.data?.stream.listen((_) {}).cancel();
+          continue;
+        }
+        if (response?.statusCode != 200) throw const NetworkFailure();
+        final total = int.tryParse(
+          response!.headers.value('content-length') ?? '',
+        );
+        if (total != null && total > 20 * 1024 * 1024) {
+          throw const InvalidPayloadFailure();
+        }
+        final bytes = BytesBuilder(copy: false);
+        await for (final chunk in response.data!.stream) {
+          final cancellation = cancelToken?.cancelError;
+          if (cancellation != null) throw cancellation;
+          bytes.add(chunk);
+          if (bytes.length > 20 * 1024 * 1024) {
+            throw const InvalidPayloadFailure();
+          }
+          onProgress?.call(bytes.length, total ?? -1);
+        }
+        final data = bytes.takeBytes();
+        if (total != null && data.length != total) {
+          throw const InvalidPayloadFailure();
+        }
+        if (data.length < 8 ||
+            ascii.decode(data.take(5).toList(), allowInvalid: true) !=
+                '%PDF-' ||
+            !ascii
+                .decode(
+                  data.sublist(data.length > 2048 ? data.length - 2048 : 0),
+                  allowInvalid: true,
+                )
+                .contains('%%EOF')) {
+          throw const InvalidPayloadFailure();
+        }
+        return data;
+      } on DioException catch (error) {
+        throw transportFailure(error);
+      }
+      // Do not close the adapter: it belongs to the shared DidupNetworkClient.
+    }
+    throw const SessionExpiredFailure();
   }
 
   /// Used to enrich sessions created before class metadata was persisted.

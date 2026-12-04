@@ -3,6 +3,536 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
+class CircularSearch extends Table
+    with
+        TableInfo<CircularSearch, CircularSearchData>,
+        VirtualTableInfo<CircularSearch, CircularSearchData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  CircularSearch(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _circularIdMeta = const VerificationMeta(
+    'circularId',
+  );
+  late final GeneratedColumn<String> circularId = GeneratedColumn<String>(
+    'circular_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _attachmentIdMeta = const VerificationMeta(
+    'attachmentId',
+  );
+  late final GeneratedColumn<String> attachmentId = GeneratedColumn<String>(
+    'attachment_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _pageMeta = const VerificationMeta('page');
+  late final GeneratedColumn<String> page = GeneratedColumn<String>(
+    'page',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _numberMeta = const VerificationMeta('number');
+  late final GeneratedColumn<String> number = GeneratedColumn<String>(
+    'number',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _attachmentTextMeta = const VerificationMeta(
+    'attachmentText',
+  );
+  late final GeneratedColumn<String> attachmentText = GeneratedColumn<String>(
+    'attachment_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: '',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    profileId,
+    circularId,
+    attachmentId,
+    page,
+    number,
+    title,
+    body,
+    attachmentText,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'circular_search';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CircularSearchData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('circular_id')) {
+      context.handle(
+        _circularIdMeta,
+        circularId.isAcceptableOrUnknown(data['circular_id']!, _circularIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_circularIdMeta);
+    }
+    if (data.containsKey('attachment_id')) {
+      context.handle(
+        _attachmentIdMeta,
+        attachmentId.isAcceptableOrUnknown(
+          data['attachment_id']!,
+          _attachmentIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_attachmentIdMeta);
+    }
+    if (data.containsKey('page')) {
+      context.handle(
+        _pageMeta,
+        page.isAcceptableOrUnknown(data['page']!, _pageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pageMeta);
+    }
+    if (data.containsKey('number')) {
+      context.handle(
+        _numberMeta,
+        number.isAcceptableOrUnknown(data['number']!, _numberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_numberMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('attachment_text')) {
+      context.handle(
+        _attachmentTextMeta,
+        attachmentText.isAcceptableOrUnknown(
+          data['attachment_text']!,
+          _attachmentTextMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_attachmentTextMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => const {};
+  @override
+  CircularSearchData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CircularSearchData(
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
+      circularId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}circular_id'],
+      )!,
+      attachmentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attachment_id'],
+      )!,
+      page: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}page'],
+      )!,
+      number: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}number'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      attachmentText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attachment_text'],
+      )!,
+    );
+  }
+
+  @override
+  CircularSearch createAlias(String alias) {
+    return CircularSearch(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+  @override
+  String get moduleAndArgs =>
+      'fts5(profile_id UNINDEXED, circular_id UNINDEXED, attachment_id UNINDEXED, page UNINDEXED, number, title, body, attachment_text, tokenize = \'unicode61 remove_diacritics 2\')';
+}
+
+class CircularSearchData extends DataClass
+    implements Insertable<CircularSearchData> {
+  final String profileId;
+  final String circularId;
+  final String attachmentId;
+  final String page;
+  final String number;
+  final String title;
+  final String body;
+  final String attachmentText;
+  const CircularSearchData({
+    required this.profileId,
+    required this.circularId,
+    required this.attachmentId,
+    required this.page,
+    required this.number,
+    required this.title,
+    required this.body,
+    required this.attachmentText,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
+    map['circular_id'] = Variable<String>(circularId);
+    map['attachment_id'] = Variable<String>(attachmentId);
+    map['page'] = Variable<String>(page);
+    map['number'] = Variable<String>(number);
+    map['title'] = Variable<String>(title);
+    map['body'] = Variable<String>(body);
+    map['attachment_text'] = Variable<String>(attachmentText);
+    return map;
+  }
+
+  CircularSearchCompanion toCompanion(bool nullToAbsent) {
+    return CircularSearchCompanion(
+      profileId: Value(profileId),
+      circularId: Value(circularId),
+      attachmentId: Value(attachmentId),
+      page: Value(page),
+      number: Value(number),
+      title: Value(title),
+      body: Value(body),
+      attachmentText: Value(attachmentText),
+    );
+  }
+
+  factory CircularSearchData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CircularSearchData(
+      profileId: serializer.fromJson<String>(json['profile_id']),
+      circularId: serializer.fromJson<String>(json['circular_id']),
+      attachmentId: serializer.fromJson<String>(json['attachment_id']),
+      page: serializer.fromJson<String>(json['page']),
+      number: serializer.fromJson<String>(json['number']),
+      title: serializer.fromJson<String>(json['title']),
+      body: serializer.fromJson<String>(json['body']),
+      attachmentText: serializer.fromJson<String>(json['attachment_text']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'profile_id': serializer.toJson<String>(profileId),
+      'circular_id': serializer.toJson<String>(circularId),
+      'attachment_id': serializer.toJson<String>(attachmentId),
+      'page': serializer.toJson<String>(page),
+      'number': serializer.toJson<String>(number),
+      'title': serializer.toJson<String>(title),
+      'body': serializer.toJson<String>(body),
+      'attachment_text': serializer.toJson<String>(attachmentText),
+    };
+  }
+
+  CircularSearchData copyWith({
+    String? profileId,
+    String? circularId,
+    String? attachmentId,
+    String? page,
+    String? number,
+    String? title,
+    String? body,
+    String? attachmentText,
+  }) => CircularSearchData(
+    profileId: profileId ?? this.profileId,
+    circularId: circularId ?? this.circularId,
+    attachmentId: attachmentId ?? this.attachmentId,
+    page: page ?? this.page,
+    number: number ?? this.number,
+    title: title ?? this.title,
+    body: body ?? this.body,
+    attachmentText: attachmentText ?? this.attachmentText,
+  );
+  CircularSearchData copyWithCompanion(CircularSearchCompanion data) {
+    return CircularSearchData(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      circularId: data.circularId.present
+          ? data.circularId.value
+          : this.circularId,
+      attachmentId: data.attachmentId.present
+          ? data.attachmentId.value
+          : this.attachmentId,
+      page: data.page.present ? data.page.value : this.page,
+      number: data.number.present ? data.number.value : this.number,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+      attachmentText: data.attachmentText.present
+          ? data.attachmentText.value
+          : this.attachmentText,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CircularSearchData(')
+          ..write('profileId: $profileId, ')
+          ..write('circularId: $circularId, ')
+          ..write('attachmentId: $attachmentId, ')
+          ..write('page: $page, ')
+          ..write('number: $number, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('attachmentText: $attachmentText')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    profileId,
+    circularId,
+    attachmentId,
+    page,
+    number,
+    title,
+    body,
+    attachmentText,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CircularSearchData &&
+          other.profileId == this.profileId &&
+          other.circularId == this.circularId &&
+          other.attachmentId == this.attachmentId &&
+          other.page == this.page &&
+          other.number == this.number &&
+          other.title == this.title &&
+          other.body == this.body &&
+          other.attachmentText == this.attachmentText);
+}
+
+class CircularSearchCompanion extends UpdateCompanion<CircularSearchData> {
+  final Value<String> profileId;
+  final Value<String> circularId;
+  final Value<String> attachmentId;
+  final Value<String> page;
+  final Value<String> number;
+  final Value<String> title;
+  final Value<String> body;
+  final Value<String> attachmentText;
+  final Value<int> rowid;
+  const CircularSearchCompanion({
+    this.profileId = const Value.absent(),
+    this.circularId = const Value.absent(),
+    this.attachmentId = const Value.absent(),
+    this.page = const Value.absent(),
+    this.number = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.attachmentText = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CircularSearchCompanion.insert({
+    required String profileId,
+    required String circularId,
+    required String attachmentId,
+    required String page,
+    required String number,
+    required String title,
+    required String body,
+    required String attachmentText,
+    this.rowid = const Value.absent(),
+  }) : profileId = Value(profileId),
+       circularId = Value(circularId),
+       attachmentId = Value(attachmentId),
+       page = Value(page),
+       number = Value(number),
+       title = Value(title),
+       body = Value(body),
+       attachmentText = Value(attachmentText);
+  static Insertable<CircularSearchData> custom({
+    Expression<String>? profileId,
+    Expression<String>? circularId,
+    Expression<String>? attachmentId,
+    Expression<String>? page,
+    Expression<String>? number,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<String>? attachmentText,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
+      if (circularId != null) 'circular_id': circularId,
+      if (attachmentId != null) 'attachment_id': attachmentId,
+      if (page != null) 'page': page,
+      if (number != null) 'number': number,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (attachmentText != null) 'attachment_text': attachmentText,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CircularSearchCompanion copyWith({
+    Value<String>? profileId,
+    Value<String>? circularId,
+    Value<String>? attachmentId,
+    Value<String>? page,
+    Value<String>? number,
+    Value<String>? title,
+    Value<String>? body,
+    Value<String>? attachmentText,
+    Value<int>? rowid,
+  }) {
+    return CircularSearchCompanion(
+      profileId: profileId ?? this.profileId,
+      circularId: circularId ?? this.circularId,
+      attachmentId: attachmentId ?? this.attachmentId,
+      page: page ?? this.page,
+      number: number ?? this.number,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      attachmentText: attachmentText ?? this.attachmentText,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (circularId.present) {
+      map['circular_id'] = Variable<String>(circularId.value);
+    }
+    if (attachmentId.present) {
+      map['attachment_id'] = Variable<String>(attachmentId.value);
+    }
+    if (page.present) {
+      map['page'] = Variable<String>(page.value);
+    }
+    if (number.present) {
+      map['number'] = Variable<String>(number.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (attachmentText.present) {
+      map['attachment_text'] = Variable<String>(attachmentText.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CircularSearchCompanion(')
+          ..write('profileId: $profileId, ')
+          ..write('circularId: $circularId, ')
+          ..write('attachmentId: $attachmentId, ')
+          ..write('page: $page, ')
+          ..write('number: $number, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('attachmentText: $attachmentText, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $LocalUsersTable extends LocalUsers
     with TableInfo<$LocalUsersTable, LocalUser> {
   @override
@@ -6445,9 +6975,2264 @@ class SchoolTimetableEntriesCompanion
   }
 }
 
+class $CircularRecordsTable extends CircularRecords
+    with TableInfo<$CircularRecordsTable, CircularRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CircularRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recordJsonMeta = const VerificationMeta(
+    'recordJson',
+  );
+  @override
+  late final GeneratedColumn<String> recordJson = GeneratedColumn<String>(
+    'record_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<String> revision = GeneratedColumn<String>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _publishedAtMeta = const VerificationMeta(
+    'publishedAt',
+  );
+  @override
+  late final GeneratedColumn<int> publishedAt = GeneratedColumn<int>(
+    'published_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _removedMeta = const VerificationMeta(
+    'removed',
+  );
+  @override
+  late final GeneratedColumn<bool> removed = GeneratedColumn<bool>(
+    'removed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("removed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    profileId,
+    sourceId,
+    recordJson,
+    revision,
+    publishedAt,
+    removed,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'circular_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CircularRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('record_json')) {
+      context.handle(
+        _recordJsonMeta,
+        recordJson.isAcceptableOrUnknown(data['record_json']!, _recordJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_recordJsonMeta);
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_revisionMeta);
+    }
+    if (data.containsKey('published_at')) {
+      context.handle(
+        _publishedAtMeta,
+        publishedAt.isAcceptableOrUnknown(
+          data['published_at']!,
+          _publishedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('removed')) {
+      context.handle(
+        _removedMeta,
+        removed.isAcceptableOrUnknown(data['removed']!, _removedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {profileId, sourceId};
+  @override
+  CircularRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CircularRecord(
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      )!,
+      recordJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}record_json'],
+      )!,
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}revision'],
+      )!,
+      publishedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}published_at'],
+      ),
+      removed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}removed'],
+      )!,
+    );
+  }
+
+  @override
+  $CircularRecordsTable createAlias(String alias) {
+    return $CircularRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class CircularRecord extends DataClass implements Insertable<CircularRecord> {
+  final String profileId;
+  final String sourceId;
+  final String recordJson;
+  final String revision;
+  final int? publishedAt;
+  final bool removed;
+  const CircularRecord({
+    required this.profileId,
+    required this.sourceId,
+    required this.recordJson,
+    required this.revision,
+    this.publishedAt,
+    required this.removed,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
+    map['source_id'] = Variable<String>(sourceId);
+    map['record_json'] = Variable<String>(recordJson);
+    map['revision'] = Variable<String>(revision);
+    if (!nullToAbsent || publishedAt != null) {
+      map['published_at'] = Variable<int>(publishedAt);
+    }
+    map['removed'] = Variable<bool>(removed);
+    return map;
+  }
+
+  CircularRecordsCompanion toCompanion(bool nullToAbsent) {
+    return CircularRecordsCompanion(
+      profileId: Value(profileId),
+      sourceId: Value(sourceId),
+      recordJson: Value(recordJson),
+      revision: Value(revision),
+      publishedAt: publishedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(publishedAt),
+      removed: Value(removed),
+    );
+  }
+
+  factory CircularRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CircularRecord(
+      profileId: serializer.fromJson<String>(json['profileId']),
+      sourceId: serializer.fromJson<String>(json['sourceId']),
+      recordJson: serializer.fromJson<String>(json['recordJson']),
+      revision: serializer.fromJson<String>(json['revision']),
+      publishedAt: serializer.fromJson<int?>(json['publishedAt']),
+      removed: serializer.fromJson<bool>(json['removed']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
+      'sourceId': serializer.toJson<String>(sourceId),
+      'recordJson': serializer.toJson<String>(recordJson),
+      'revision': serializer.toJson<String>(revision),
+      'publishedAt': serializer.toJson<int?>(publishedAt),
+      'removed': serializer.toJson<bool>(removed),
+    };
+  }
+
+  CircularRecord copyWith({
+    String? profileId,
+    String? sourceId,
+    String? recordJson,
+    String? revision,
+    Value<int?> publishedAt = const Value.absent(),
+    bool? removed,
+  }) => CircularRecord(
+    profileId: profileId ?? this.profileId,
+    sourceId: sourceId ?? this.sourceId,
+    recordJson: recordJson ?? this.recordJson,
+    revision: revision ?? this.revision,
+    publishedAt: publishedAt.present ? publishedAt.value : this.publishedAt,
+    removed: removed ?? this.removed,
+  );
+  CircularRecord copyWithCompanion(CircularRecordsCompanion data) {
+    return CircularRecord(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      recordJson: data.recordJson.present
+          ? data.recordJson.value
+          : this.recordJson,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      publishedAt: data.publishedAt.present
+          ? data.publishedAt.value
+          : this.publishedAt,
+      removed: data.removed.present ? data.removed.value : this.removed,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CircularRecord(')
+          ..write('profileId: $profileId, ')
+          ..write('sourceId: $sourceId, ')
+          ..write('recordJson: $recordJson, ')
+          ..write('revision: $revision, ')
+          ..write('publishedAt: $publishedAt, ')
+          ..write('removed: $removed')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    profileId,
+    sourceId,
+    recordJson,
+    revision,
+    publishedAt,
+    removed,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CircularRecord &&
+          other.profileId == this.profileId &&
+          other.sourceId == this.sourceId &&
+          other.recordJson == this.recordJson &&
+          other.revision == this.revision &&
+          other.publishedAt == this.publishedAt &&
+          other.removed == this.removed);
+}
+
+class CircularRecordsCompanion extends UpdateCompanion<CircularRecord> {
+  final Value<String> profileId;
+  final Value<String> sourceId;
+  final Value<String> recordJson;
+  final Value<String> revision;
+  final Value<int?> publishedAt;
+  final Value<bool> removed;
+  final Value<int> rowid;
+  const CircularRecordsCompanion({
+    this.profileId = const Value.absent(),
+    this.sourceId = const Value.absent(),
+    this.recordJson = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.publishedAt = const Value.absent(),
+    this.removed = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CircularRecordsCompanion.insert({
+    required String profileId,
+    required String sourceId,
+    required String recordJson,
+    required String revision,
+    this.publishedAt = const Value.absent(),
+    this.removed = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : profileId = Value(profileId),
+       sourceId = Value(sourceId),
+       recordJson = Value(recordJson),
+       revision = Value(revision);
+  static Insertable<CircularRecord> custom({
+    Expression<String>? profileId,
+    Expression<String>? sourceId,
+    Expression<String>? recordJson,
+    Expression<String>? revision,
+    Expression<int>? publishedAt,
+    Expression<bool>? removed,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
+      if (sourceId != null) 'source_id': sourceId,
+      if (recordJson != null) 'record_json': recordJson,
+      if (revision != null) 'revision': revision,
+      if (publishedAt != null) 'published_at': publishedAt,
+      if (removed != null) 'removed': removed,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CircularRecordsCompanion copyWith({
+    Value<String>? profileId,
+    Value<String>? sourceId,
+    Value<String>? recordJson,
+    Value<String>? revision,
+    Value<int?>? publishedAt,
+    Value<bool>? removed,
+    Value<int>? rowid,
+  }) {
+    return CircularRecordsCompanion(
+      profileId: profileId ?? this.profileId,
+      sourceId: sourceId ?? this.sourceId,
+      recordJson: recordJson ?? this.recordJson,
+      revision: revision ?? this.revision,
+      publishedAt: publishedAt ?? this.publishedAt,
+      removed: removed ?? this.removed,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (recordJson.present) {
+      map['record_json'] = Variable<String>(recordJson.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<String>(revision.value);
+    }
+    if (publishedAt.present) {
+      map['published_at'] = Variable<int>(publishedAt.value);
+    }
+    if (removed.present) {
+      map['removed'] = Variable<bool>(removed.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CircularRecordsCompanion(')
+          ..write('profileId: $profileId, ')
+          ..write('sourceId: $sourceId, ')
+          ..write('recordJson: $recordJson, ')
+          ..write('revision: $revision, ')
+          ..write('publishedAt: $publishedAt, ')
+          ..write('removed: $removed, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CircularFilesTable extends CircularFiles
+    with TableInfo<$CircularFilesTable, CircularFile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CircularFilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _circularIdMeta = const VerificationMeta(
+    'circularId',
+  );
+  @override
+  late final GeneratedColumn<String> circularId = GeneratedColumn<String>(
+    'circular_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<String> revision = GeneratedColumn<String>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originalMeta = const VerificationMeta(
+    'original',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> original = GeneratedColumn<Uint8List>(
+    'original',
+    aliasedName,
+    true,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pagesJsonMeta = const VerificationMeta(
+    'pagesJson',
+  );
+  @override
+  late final GeneratedColumn<String> pagesJson = GeneratedColumn<String>(
+    'pages_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    profileId,
+    circularId,
+    sourceId,
+    name,
+    revision,
+    status,
+    original,
+    pagesJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'circular_files';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CircularFile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('circular_id')) {
+      context.handle(
+        _circularIdMeta,
+        circularId.isAcceptableOrUnknown(data['circular_id']!, _circularIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_circularIdMeta);
+    }
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_revisionMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('original')) {
+      context.handle(
+        _originalMeta,
+        original.isAcceptableOrUnknown(data['original']!, _originalMeta),
+      );
+    }
+    if (data.containsKey('pages_json')) {
+      context.handle(
+        _pagesJsonMeta,
+        pagesJson.isAcceptableOrUnknown(data['pages_json']!, _pagesJsonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {profileId, circularId, sourceId};
+  @override
+  CircularFile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CircularFile(
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
+      circularId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}circular_id'],
+      )!,
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}revision'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      original: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}original'],
+      ),
+      pagesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pages_json'],
+      )!,
+    );
+  }
+
+  @override
+  $CircularFilesTable createAlias(String alias) {
+    return $CircularFilesTable(attachedDatabase, alias);
+  }
+}
+
+class CircularFile extends DataClass implements Insertable<CircularFile> {
+  final String profileId;
+  final String circularId;
+  final String sourceId;
+  final String name;
+  final String revision;
+  final String status;
+  final Uint8List? original;
+  final String pagesJson;
+  const CircularFile({
+    required this.profileId,
+    required this.circularId,
+    required this.sourceId,
+    required this.name,
+    required this.revision,
+    required this.status,
+    this.original,
+    required this.pagesJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
+    map['circular_id'] = Variable<String>(circularId);
+    map['source_id'] = Variable<String>(sourceId);
+    map['name'] = Variable<String>(name);
+    map['revision'] = Variable<String>(revision);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || original != null) {
+      map['original'] = Variable<Uint8List>(original);
+    }
+    map['pages_json'] = Variable<String>(pagesJson);
+    return map;
+  }
+
+  CircularFilesCompanion toCompanion(bool nullToAbsent) {
+    return CircularFilesCompanion(
+      profileId: Value(profileId),
+      circularId: Value(circularId),
+      sourceId: Value(sourceId),
+      name: Value(name),
+      revision: Value(revision),
+      status: Value(status),
+      original: original == null && nullToAbsent
+          ? const Value.absent()
+          : Value(original),
+      pagesJson: Value(pagesJson),
+    );
+  }
+
+  factory CircularFile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CircularFile(
+      profileId: serializer.fromJson<String>(json['profileId']),
+      circularId: serializer.fromJson<String>(json['circularId']),
+      sourceId: serializer.fromJson<String>(json['sourceId']),
+      name: serializer.fromJson<String>(json['name']),
+      revision: serializer.fromJson<String>(json['revision']),
+      status: serializer.fromJson<String>(json['status']),
+      original: serializer.fromJson<Uint8List?>(json['original']),
+      pagesJson: serializer.fromJson<String>(json['pagesJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
+      'circularId': serializer.toJson<String>(circularId),
+      'sourceId': serializer.toJson<String>(sourceId),
+      'name': serializer.toJson<String>(name),
+      'revision': serializer.toJson<String>(revision),
+      'status': serializer.toJson<String>(status),
+      'original': serializer.toJson<Uint8List?>(original),
+      'pagesJson': serializer.toJson<String>(pagesJson),
+    };
+  }
+
+  CircularFile copyWith({
+    String? profileId,
+    String? circularId,
+    String? sourceId,
+    String? name,
+    String? revision,
+    String? status,
+    Value<Uint8List?> original = const Value.absent(),
+    String? pagesJson,
+  }) => CircularFile(
+    profileId: profileId ?? this.profileId,
+    circularId: circularId ?? this.circularId,
+    sourceId: sourceId ?? this.sourceId,
+    name: name ?? this.name,
+    revision: revision ?? this.revision,
+    status: status ?? this.status,
+    original: original.present ? original.value : this.original,
+    pagesJson: pagesJson ?? this.pagesJson,
+  );
+  CircularFile copyWithCompanion(CircularFilesCompanion data) {
+    return CircularFile(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      circularId: data.circularId.present
+          ? data.circularId.value
+          : this.circularId,
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      name: data.name.present ? data.name.value : this.name,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      status: data.status.present ? data.status.value : this.status,
+      original: data.original.present ? data.original.value : this.original,
+      pagesJson: data.pagesJson.present ? data.pagesJson.value : this.pagesJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CircularFile(')
+          ..write('profileId: $profileId, ')
+          ..write('circularId: $circularId, ')
+          ..write('sourceId: $sourceId, ')
+          ..write('name: $name, ')
+          ..write('revision: $revision, ')
+          ..write('status: $status, ')
+          ..write('original: $original, ')
+          ..write('pagesJson: $pagesJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    profileId,
+    circularId,
+    sourceId,
+    name,
+    revision,
+    status,
+    $driftBlobEquality.hash(original),
+    pagesJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CircularFile &&
+          other.profileId == this.profileId &&
+          other.circularId == this.circularId &&
+          other.sourceId == this.sourceId &&
+          other.name == this.name &&
+          other.revision == this.revision &&
+          other.status == this.status &&
+          $driftBlobEquality.equals(other.original, this.original) &&
+          other.pagesJson == this.pagesJson);
+}
+
+class CircularFilesCompanion extends UpdateCompanion<CircularFile> {
+  final Value<String> profileId;
+  final Value<String> circularId;
+  final Value<String> sourceId;
+  final Value<String> name;
+  final Value<String> revision;
+  final Value<String> status;
+  final Value<Uint8List?> original;
+  final Value<String> pagesJson;
+  final Value<int> rowid;
+  const CircularFilesCompanion({
+    this.profileId = const Value.absent(),
+    this.circularId = const Value.absent(),
+    this.sourceId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.status = const Value.absent(),
+    this.original = const Value.absent(),
+    this.pagesJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CircularFilesCompanion.insert({
+    required String profileId,
+    required String circularId,
+    required String sourceId,
+    required String name,
+    required String revision,
+    required String status,
+    this.original = const Value.absent(),
+    this.pagesJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : profileId = Value(profileId),
+       circularId = Value(circularId),
+       sourceId = Value(sourceId),
+       name = Value(name),
+       revision = Value(revision),
+       status = Value(status);
+  static Insertable<CircularFile> custom({
+    Expression<String>? profileId,
+    Expression<String>? circularId,
+    Expression<String>? sourceId,
+    Expression<String>? name,
+    Expression<String>? revision,
+    Expression<String>? status,
+    Expression<Uint8List>? original,
+    Expression<String>? pagesJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
+      if (circularId != null) 'circular_id': circularId,
+      if (sourceId != null) 'source_id': sourceId,
+      if (name != null) 'name': name,
+      if (revision != null) 'revision': revision,
+      if (status != null) 'status': status,
+      if (original != null) 'original': original,
+      if (pagesJson != null) 'pages_json': pagesJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CircularFilesCompanion copyWith({
+    Value<String>? profileId,
+    Value<String>? circularId,
+    Value<String>? sourceId,
+    Value<String>? name,
+    Value<String>? revision,
+    Value<String>? status,
+    Value<Uint8List?>? original,
+    Value<String>? pagesJson,
+    Value<int>? rowid,
+  }) {
+    return CircularFilesCompanion(
+      profileId: profileId ?? this.profileId,
+      circularId: circularId ?? this.circularId,
+      sourceId: sourceId ?? this.sourceId,
+      name: name ?? this.name,
+      revision: revision ?? this.revision,
+      status: status ?? this.status,
+      original: original ?? this.original,
+      pagesJson: pagesJson ?? this.pagesJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (circularId.present) {
+      map['circular_id'] = Variable<String>(circularId.value);
+    }
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<String>(revision.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (original.present) {
+      map['original'] = Variable<Uint8List>(original.value);
+    }
+    if (pagesJson.present) {
+      map['pages_json'] = Variable<String>(pagesJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CircularFilesCompanion(')
+          ..write('profileId: $profileId, ')
+          ..write('circularId: $circularId, ')
+          ..write('sourceId: $sourceId, ')
+          ..write('name: $name, ')
+          ..write('revision: $revision, ')
+          ..write('status: $status, ')
+          ..write('original: $original, ')
+          ..write('pagesJson: $pagesJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CircularLocalStatesTable extends CircularLocalStates
+    with TableInfo<$CircularLocalStatesTable, CircularLocalState> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CircularLocalStatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _circularIdMeta = const VerificationMeta(
+    'circularId',
+  );
+  @override
+  late final GeneratedColumn<String> circularId = GeneratedColumn<String>(
+    'circular_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isReadMeta = const VerificationMeta('isRead');
+  @override
+  late final GeneratedColumn<bool> isRead = GeneratedColumn<bool>(
+    'is_read',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_read" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isSavedMeta = const VerificationMeta(
+    'isSaved',
+  );
+  @override
+  late final GeneratedColumn<bool> isSaved = GeneratedColumn<bool>(
+    'is_saved',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_saved" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    profileId,
+    circularId,
+    isRead,
+    isSaved,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'circular_local_states';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CircularLocalState> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('circular_id')) {
+      context.handle(
+        _circularIdMeta,
+        circularId.isAcceptableOrUnknown(data['circular_id']!, _circularIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_circularIdMeta);
+    }
+    if (data.containsKey('is_read')) {
+      context.handle(
+        _isReadMeta,
+        isRead.isAcceptableOrUnknown(data['is_read']!, _isReadMeta),
+      );
+    }
+    if (data.containsKey('is_saved')) {
+      context.handle(
+        _isSavedMeta,
+        isSaved.isAcceptableOrUnknown(data['is_saved']!, _isSavedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {profileId, circularId};
+  @override
+  CircularLocalState map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CircularLocalState(
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
+      circularId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}circular_id'],
+      )!,
+      isRead: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_read'],
+      )!,
+      isSaved: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_saved'],
+      )!,
+    );
+  }
+
+  @override
+  $CircularLocalStatesTable createAlias(String alias) {
+    return $CircularLocalStatesTable(attachedDatabase, alias);
+  }
+}
+
+class CircularLocalState extends DataClass
+    implements Insertable<CircularLocalState> {
+  final String profileId;
+  final String circularId;
+  final bool isRead;
+  final bool isSaved;
+  const CircularLocalState({
+    required this.profileId,
+    required this.circularId,
+    required this.isRead,
+    required this.isSaved,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
+    map['circular_id'] = Variable<String>(circularId);
+    map['is_read'] = Variable<bool>(isRead);
+    map['is_saved'] = Variable<bool>(isSaved);
+    return map;
+  }
+
+  CircularLocalStatesCompanion toCompanion(bool nullToAbsent) {
+    return CircularLocalStatesCompanion(
+      profileId: Value(profileId),
+      circularId: Value(circularId),
+      isRead: Value(isRead),
+      isSaved: Value(isSaved),
+    );
+  }
+
+  factory CircularLocalState.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CircularLocalState(
+      profileId: serializer.fromJson<String>(json['profileId']),
+      circularId: serializer.fromJson<String>(json['circularId']),
+      isRead: serializer.fromJson<bool>(json['isRead']),
+      isSaved: serializer.fromJson<bool>(json['isSaved']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
+      'circularId': serializer.toJson<String>(circularId),
+      'isRead': serializer.toJson<bool>(isRead),
+      'isSaved': serializer.toJson<bool>(isSaved),
+    };
+  }
+
+  CircularLocalState copyWith({
+    String? profileId,
+    String? circularId,
+    bool? isRead,
+    bool? isSaved,
+  }) => CircularLocalState(
+    profileId: profileId ?? this.profileId,
+    circularId: circularId ?? this.circularId,
+    isRead: isRead ?? this.isRead,
+    isSaved: isSaved ?? this.isSaved,
+  );
+  CircularLocalState copyWithCompanion(CircularLocalStatesCompanion data) {
+    return CircularLocalState(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      circularId: data.circularId.present
+          ? data.circularId.value
+          : this.circularId,
+      isRead: data.isRead.present ? data.isRead.value : this.isRead,
+      isSaved: data.isSaved.present ? data.isSaved.value : this.isSaved,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CircularLocalState(')
+          ..write('profileId: $profileId, ')
+          ..write('circularId: $circularId, ')
+          ..write('isRead: $isRead, ')
+          ..write('isSaved: $isSaved')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(profileId, circularId, isRead, isSaved);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CircularLocalState &&
+          other.profileId == this.profileId &&
+          other.circularId == this.circularId &&
+          other.isRead == this.isRead &&
+          other.isSaved == this.isSaved);
+}
+
+class CircularLocalStatesCompanion extends UpdateCompanion<CircularLocalState> {
+  final Value<String> profileId;
+  final Value<String> circularId;
+  final Value<bool> isRead;
+  final Value<bool> isSaved;
+  final Value<int> rowid;
+  const CircularLocalStatesCompanion({
+    this.profileId = const Value.absent(),
+    this.circularId = const Value.absent(),
+    this.isRead = const Value.absent(),
+    this.isSaved = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CircularLocalStatesCompanion.insert({
+    required String profileId,
+    required String circularId,
+    this.isRead = const Value.absent(),
+    this.isSaved = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : profileId = Value(profileId),
+       circularId = Value(circularId);
+  static Insertable<CircularLocalState> custom({
+    Expression<String>? profileId,
+    Expression<String>? circularId,
+    Expression<bool>? isRead,
+    Expression<bool>? isSaved,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
+      if (circularId != null) 'circular_id': circularId,
+      if (isRead != null) 'is_read': isRead,
+      if (isSaved != null) 'is_saved': isSaved,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CircularLocalStatesCompanion copyWith({
+    Value<String>? profileId,
+    Value<String>? circularId,
+    Value<bool>? isRead,
+    Value<bool>? isSaved,
+    Value<int>? rowid,
+  }) {
+    return CircularLocalStatesCompanion(
+      profileId: profileId ?? this.profileId,
+      circularId: circularId ?? this.circularId,
+      isRead: isRead ?? this.isRead,
+      isSaved: isSaved ?? this.isSaved,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (circularId.present) {
+      map['circular_id'] = Variable<String>(circularId.value);
+    }
+    if (isRead.present) {
+      map['is_read'] = Variable<bool>(isRead.value);
+    }
+    if (isSaved.present) {
+      map['is_saved'] = Variable<bool>(isSaved.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CircularLocalStatesCompanion(')
+          ..write('profileId: $profileId, ')
+          ..write('circularId: $circularId, ')
+          ..write('isRead: $isRead, ')
+          ..write('isSaved: $isSaved, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CircularCalendarEventsTable extends CircularCalendarEvents
+    with TableInfo<$CircularCalendarEventsTable, CircularCalendarEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CircularCalendarEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eventIdMeta = const VerificationMeta(
+    'eventId',
+  );
+  @override
+  late final GeneratedColumn<String> eventId = GeneratedColumn<String>(
+    'event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _circularIdMeta = const VerificationMeta(
+    'circularId',
+  );
+  @override
+  late final GeneratedColumn<String> circularId = GeneratedColumn<String>(
+    'circular_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eventJsonMeta = const VerificationMeta(
+    'eventJson',
+  );
+  @override
+  late final GeneratedColumn<String> eventJson = GeneratedColumn<String>(
+    'event_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    profileId,
+    eventId,
+    circularId,
+    eventJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'circular_calendar_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CircularCalendarEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('event_id')) {
+      context.handle(
+        _eventIdMeta,
+        eventId.isAcceptableOrUnknown(data['event_id']!, _eventIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eventIdMeta);
+    }
+    if (data.containsKey('circular_id')) {
+      context.handle(
+        _circularIdMeta,
+        circularId.isAcceptableOrUnknown(data['circular_id']!, _circularIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_circularIdMeta);
+    }
+    if (data.containsKey('event_json')) {
+      context.handle(
+        _eventJsonMeta,
+        eventJson.isAcceptableOrUnknown(data['event_json']!, _eventJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eventJsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {profileId, eventId};
+  @override
+  CircularCalendarEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CircularCalendarEvent(
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
+      eventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}event_id'],
+      )!,
+      circularId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}circular_id'],
+      )!,
+      eventJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}event_json'],
+      )!,
+    );
+  }
+
+  @override
+  $CircularCalendarEventsTable createAlias(String alias) {
+    return $CircularCalendarEventsTable(attachedDatabase, alias);
+  }
+}
+
+class CircularCalendarEvent extends DataClass
+    implements Insertable<CircularCalendarEvent> {
+  final String profileId;
+  final String eventId;
+  final String circularId;
+  final String eventJson;
+  const CircularCalendarEvent({
+    required this.profileId,
+    required this.eventId,
+    required this.circularId,
+    required this.eventJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
+    map['event_id'] = Variable<String>(eventId);
+    map['circular_id'] = Variable<String>(circularId);
+    map['event_json'] = Variable<String>(eventJson);
+    return map;
+  }
+
+  CircularCalendarEventsCompanion toCompanion(bool nullToAbsent) {
+    return CircularCalendarEventsCompanion(
+      profileId: Value(profileId),
+      eventId: Value(eventId),
+      circularId: Value(circularId),
+      eventJson: Value(eventJson),
+    );
+  }
+
+  factory CircularCalendarEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CircularCalendarEvent(
+      profileId: serializer.fromJson<String>(json['profileId']),
+      eventId: serializer.fromJson<String>(json['eventId']),
+      circularId: serializer.fromJson<String>(json['circularId']),
+      eventJson: serializer.fromJson<String>(json['eventJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
+      'eventId': serializer.toJson<String>(eventId),
+      'circularId': serializer.toJson<String>(circularId),
+      'eventJson': serializer.toJson<String>(eventJson),
+    };
+  }
+
+  CircularCalendarEvent copyWith({
+    String? profileId,
+    String? eventId,
+    String? circularId,
+    String? eventJson,
+  }) => CircularCalendarEvent(
+    profileId: profileId ?? this.profileId,
+    eventId: eventId ?? this.eventId,
+    circularId: circularId ?? this.circularId,
+    eventJson: eventJson ?? this.eventJson,
+  );
+  CircularCalendarEvent copyWithCompanion(
+    CircularCalendarEventsCompanion data,
+  ) {
+    return CircularCalendarEvent(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      eventId: data.eventId.present ? data.eventId.value : this.eventId,
+      circularId: data.circularId.present
+          ? data.circularId.value
+          : this.circularId,
+      eventJson: data.eventJson.present ? data.eventJson.value : this.eventJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CircularCalendarEvent(')
+          ..write('profileId: $profileId, ')
+          ..write('eventId: $eventId, ')
+          ..write('circularId: $circularId, ')
+          ..write('eventJson: $eventJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(profileId, eventId, circularId, eventJson);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CircularCalendarEvent &&
+          other.profileId == this.profileId &&
+          other.eventId == this.eventId &&
+          other.circularId == this.circularId &&
+          other.eventJson == this.eventJson);
+}
+
+class CircularCalendarEventsCompanion
+    extends UpdateCompanion<CircularCalendarEvent> {
+  final Value<String> profileId;
+  final Value<String> eventId;
+  final Value<String> circularId;
+  final Value<String> eventJson;
+  final Value<int> rowid;
+  const CircularCalendarEventsCompanion({
+    this.profileId = const Value.absent(),
+    this.eventId = const Value.absent(),
+    this.circularId = const Value.absent(),
+    this.eventJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CircularCalendarEventsCompanion.insert({
+    required String profileId,
+    required String eventId,
+    required String circularId,
+    required String eventJson,
+    this.rowid = const Value.absent(),
+  }) : profileId = Value(profileId),
+       eventId = Value(eventId),
+       circularId = Value(circularId),
+       eventJson = Value(eventJson);
+  static Insertable<CircularCalendarEvent> custom({
+    Expression<String>? profileId,
+    Expression<String>? eventId,
+    Expression<String>? circularId,
+    Expression<String>? eventJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
+      if (eventId != null) 'event_id': eventId,
+      if (circularId != null) 'circular_id': circularId,
+      if (eventJson != null) 'event_json': eventJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CircularCalendarEventsCompanion copyWith({
+    Value<String>? profileId,
+    Value<String>? eventId,
+    Value<String>? circularId,
+    Value<String>? eventJson,
+    Value<int>? rowid,
+  }) {
+    return CircularCalendarEventsCompanion(
+      profileId: profileId ?? this.profileId,
+      eventId: eventId ?? this.eventId,
+      circularId: circularId ?? this.circularId,
+      eventJson: eventJson ?? this.eventJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (eventId.present) {
+      map['event_id'] = Variable<String>(eventId.value);
+    }
+    if (circularId.present) {
+      map['circular_id'] = Variable<String>(circularId.value);
+    }
+    if (eventJson.present) {
+      map['event_json'] = Variable<String>(eventJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CircularCalendarEventsCompanion(')
+          ..write('profileId: $profileId, ')
+          ..write('eventId: $eventId, ')
+          ..write('circularId: $circularId, ')
+          ..write('eventJson: $eventJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CircularSettingsTable extends CircularSettings
+    with TableInfo<$CircularSettingsTable, CircularSetting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CircularSettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _advanceDaysMeta = const VerificationMeta(
+    'advanceDays',
+  );
+  @override
+  late final GeneratedColumn<int> advanceDays = GeneratedColumn<int>(
+    'advance_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(3),
+  );
+  static const VerificationMeta _notificationLedgerMeta =
+      const VerificationMeta('notificationLedger');
+  @override
+  late final GeneratedColumn<String> notificationLedger =
+      GeneratedColumn<String>(
+        'notification_ledger',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('{}'),
+      );
+  static const VerificationMeta _lastSuccessMeta = const VerificationMeta(
+    'lastSuccess',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSuccess = GeneratedColumn<DateTime>(
+    'last_success',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    profileId,
+    enabled,
+    advanceDays,
+    notificationLedger,
+    lastSuccess,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'circular_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CircularSetting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    }
+    if (data.containsKey('advance_days')) {
+      context.handle(
+        _advanceDaysMeta,
+        advanceDays.isAcceptableOrUnknown(
+          data['advance_days']!,
+          _advanceDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notification_ledger')) {
+      context.handle(
+        _notificationLedgerMeta,
+        notificationLedger.isAcceptableOrUnknown(
+          data['notification_ledger']!,
+          _notificationLedgerMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_success')) {
+      context.handle(
+        _lastSuccessMeta,
+        lastSuccess.isAcceptableOrUnknown(
+          data['last_success']!,
+          _lastSuccessMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {profileId};
+  @override
+  CircularSetting map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CircularSetting(
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      )!,
+      advanceDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}advance_days'],
+      )!,
+      notificationLedger: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notification_ledger'],
+      )!,
+      lastSuccess: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_success'],
+      ),
+    );
+  }
+
+  @override
+  $CircularSettingsTable createAlias(String alias) {
+    return $CircularSettingsTable(attachedDatabase, alias);
+  }
+}
+
+class CircularSetting extends DataClass implements Insertable<CircularSetting> {
+  final String profileId;
+  final bool enabled;
+  final int advanceDays;
+  final String notificationLedger;
+  final DateTime? lastSuccess;
+  const CircularSetting({
+    required this.profileId,
+    required this.enabled,
+    required this.advanceDays,
+    required this.notificationLedger,
+    this.lastSuccess,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
+    map['enabled'] = Variable<bool>(enabled);
+    map['advance_days'] = Variable<int>(advanceDays);
+    map['notification_ledger'] = Variable<String>(notificationLedger);
+    if (!nullToAbsent || lastSuccess != null) {
+      map['last_success'] = Variable<DateTime>(lastSuccess);
+    }
+    return map;
+  }
+
+  CircularSettingsCompanion toCompanion(bool nullToAbsent) {
+    return CircularSettingsCompanion(
+      profileId: Value(profileId),
+      enabled: Value(enabled),
+      advanceDays: Value(advanceDays),
+      notificationLedger: Value(notificationLedger),
+      lastSuccess: lastSuccess == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSuccess),
+    );
+  }
+
+  factory CircularSetting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CircularSetting(
+      profileId: serializer.fromJson<String>(json['profileId']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      advanceDays: serializer.fromJson<int>(json['advanceDays']),
+      notificationLedger: serializer.fromJson<String>(
+        json['notificationLedger'],
+      ),
+      lastSuccess: serializer.fromJson<DateTime?>(json['lastSuccess']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
+      'enabled': serializer.toJson<bool>(enabled),
+      'advanceDays': serializer.toJson<int>(advanceDays),
+      'notificationLedger': serializer.toJson<String>(notificationLedger),
+      'lastSuccess': serializer.toJson<DateTime?>(lastSuccess),
+    };
+  }
+
+  CircularSetting copyWith({
+    String? profileId,
+    bool? enabled,
+    int? advanceDays,
+    String? notificationLedger,
+    Value<DateTime?> lastSuccess = const Value.absent(),
+  }) => CircularSetting(
+    profileId: profileId ?? this.profileId,
+    enabled: enabled ?? this.enabled,
+    advanceDays: advanceDays ?? this.advanceDays,
+    notificationLedger: notificationLedger ?? this.notificationLedger,
+    lastSuccess: lastSuccess.present ? lastSuccess.value : this.lastSuccess,
+  );
+  CircularSetting copyWithCompanion(CircularSettingsCompanion data) {
+    return CircularSetting(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      advanceDays: data.advanceDays.present
+          ? data.advanceDays.value
+          : this.advanceDays,
+      notificationLedger: data.notificationLedger.present
+          ? data.notificationLedger.value
+          : this.notificationLedger,
+      lastSuccess: data.lastSuccess.present
+          ? data.lastSuccess.value
+          : this.lastSuccess,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CircularSetting(')
+          ..write('profileId: $profileId, ')
+          ..write('enabled: $enabled, ')
+          ..write('advanceDays: $advanceDays, ')
+          ..write('notificationLedger: $notificationLedger, ')
+          ..write('lastSuccess: $lastSuccess')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    profileId,
+    enabled,
+    advanceDays,
+    notificationLedger,
+    lastSuccess,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CircularSetting &&
+          other.profileId == this.profileId &&
+          other.enabled == this.enabled &&
+          other.advanceDays == this.advanceDays &&
+          other.notificationLedger == this.notificationLedger &&
+          other.lastSuccess == this.lastSuccess);
+}
+
+class CircularSettingsCompanion extends UpdateCompanion<CircularSetting> {
+  final Value<String> profileId;
+  final Value<bool> enabled;
+  final Value<int> advanceDays;
+  final Value<String> notificationLedger;
+  final Value<DateTime?> lastSuccess;
+  final Value<int> rowid;
+  const CircularSettingsCompanion({
+    this.profileId = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.advanceDays = const Value.absent(),
+    this.notificationLedger = const Value.absent(),
+    this.lastSuccess = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CircularSettingsCompanion.insert({
+    required String profileId,
+    this.enabled = const Value.absent(),
+    this.advanceDays = const Value.absent(),
+    this.notificationLedger = const Value.absent(),
+    this.lastSuccess = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : profileId = Value(profileId);
+  static Insertable<CircularSetting> custom({
+    Expression<String>? profileId,
+    Expression<bool>? enabled,
+    Expression<int>? advanceDays,
+    Expression<String>? notificationLedger,
+    Expression<DateTime>? lastSuccess,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
+      if (enabled != null) 'enabled': enabled,
+      if (advanceDays != null) 'advance_days': advanceDays,
+      if (notificationLedger != null) 'notification_ledger': notificationLedger,
+      if (lastSuccess != null) 'last_success': lastSuccess,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CircularSettingsCompanion copyWith({
+    Value<String>? profileId,
+    Value<bool>? enabled,
+    Value<int>? advanceDays,
+    Value<String>? notificationLedger,
+    Value<DateTime?>? lastSuccess,
+    Value<int>? rowid,
+  }) {
+    return CircularSettingsCompanion(
+      profileId: profileId ?? this.profileId,
+      enabled: enabled ?? this.enabled,
+      advanceDays: advanceDays ?? this.advanceDays,
+      notificationLedger: notificationLedger ?? this.notificationLedger,
+      lastSuccess: lastSuccess ?? this.lastSuccess,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (advanceDays.present) {
+      map['advance_days'] = Variable<int>(advanceDays.value);
+    }
+    if (notificationLedger.present) {
+      map['notification_ledger'] = Variable<String>(notificationLedger.value);
+    }
+    if (lastSuccess.present) {
+      map['last_success'] = Variable<DateTime>(lastSuccess.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CircularSettingsCompanion(')
+          ..write('profileId: $profileId, ')
+          ..write('enabled: $enabled, ')
+          ..write('advanceDays: $advanceDays, ')
+          ..write('notificationLedger: $notificationLedger, ')
+          ..write('lastSuccess: $lastSuccess, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CircularDeletionMarkersTable extends CircularDeletionMarkers
+    with TableInfo<$CircularDeletionMarkersTable, CircularDeletionMarker> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CircularDeletionMarkersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<String> revision = GeneratedColumn<String>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [profileId, sourceId, revision];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'circular_deletion_markers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CircularDeletionMarker> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_revisionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {profileId, sourceId, revision};
+  @override
+  CircularDeletionMarker map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CircularDeletionMarker(
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      )!,
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}revision'],
+      )!,
+    );
+  }
+
+  @override
+  $CircularDeletionMarkersTable createAlias(String alias) {
+    return $CircularDeletionMarkersTable(attachedDatabase, alias);
+  }
+}
+
+class CircularDeletionMarker extends DataClass
+    implements Insertable<CircularDeletionMarker> {
+  final String profileId;
+  final String sourceId;
+  final String revision;
+  const CircularDeletionMarker({
+    required this.profileId,
+    required this.sourceId,
+    required this.revision,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
+    map['source_id'] = Variable<String>(sourceId);
+    map['revision'] = Variable<String>(revision);
+    return map;
+  }
+
+  CircularDeletionMarkersCompanion toCompanion(bool nullToAbsent) {
+    return CircularDeletionMarkersCompanion(
+      profileId: Value(profileId),
+      sourceId: Value(sourceId),
+      revision: Value(revision),
+    );
+  }
+
+  factory CircularDeletionMarker.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CircularDeletionMarker(
+      profileId: serializer.fromJson<String>(json['profileId']),
+      sourceId: serializer.fromJson<String>(json['sourceId']),
+      revision: serializer.fromJson<String>(json['revision']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
+      'sourceId': serializer.toJson<String>(sourceId),
+      'revision': serializer.toJson<String>(revision),
+    };
+  }
+
+  CircularDeletionMarker copyWith({
+    String? profileId,
+    String? sourceId,
+    String? revision,
+  }) => CircularDeletionMarker(
+    profileId: profileId ?? this.profileId,
+    sourceId: sourceId ?? this.sourceId,
+    revision: revision ?? this.revision,
+  );
+  CircularDeletionMarker copyWithCompanion(
+    CircularDeletionMarkersCompanion data,
+  ) {
+    return CircularDeletionMarker(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CircularDeletionMarker(')
+          ..write('profileId: $profileId, ')
+          ..write('sourceId: $sourceId, ')
+          ..write('revision: $revision')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(profileId, sourceId, revision);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CircularDeletionMarker &&
+          other.profileId == this.profileId &&
+          other.sourceId == this.sourceId &&
+          other.revision == this.revision);
+}
+
+class CircularDeletionMarkersCompanion
+    extends UpdateCompanion<CircularDeletionMarker> {
+  final Value<String> profileId;
+  final Value<String> sourceId;
+  final Value<String> revision;
+  final Value<int> rowid;
+  const CircularDeletionMarkersCompanion({
+    this.profileId = const Value.absent(),
+    this.sourceId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CircularDeletionMarkersCompanion.insert({
+    required String profileId,
+    required String sourceId,
+    required String revision,
+    this.rowid = const Value.absent(),
+  }) : profileId = Value(profileId),
+       sourceId = Value(sourceId),
+       revision = Value(revision);
+  static Insertable<CircularDeletionMarker> custom({
+    Expression<String>? profileId,
+    Expression<String>? sourceId,
+    Expression<String>? revision,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
+      if (sourceId != null) 'source_id': sourceId,
+      if (revision != null) 'revision': revision,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CircularDeletionMarkersCompanion copyWith({
+    Value<String>? profileId,
+    Value<String>? sourceId,
+    Value<String>? revision,
+    Value<int>? rowid,
+  }) {
+    return CircularDeletionMarkersCompanion(
+      profileId: profileId ?? this.profileId,
+      sourceId: sourceId ?? this.sourceId,
+      revision: revision ?? this.revision,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<String>(revision.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CircularDeletionMarkersCompanion(')
+          ..write('profileId: $profileId, ')
+          ..write('sourceId: $sourceId, ')
+          ..write('revision: $revision, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final CircularSearch circularSearch = CircularSearch(this);
   late final $LocalUsersTable localUsers = $LocalUsersTable(this);
   late final $ArgoConnectionsTable argoConnections = $ArgoConnectionsTable(
     this,
@@ -6468,6 +9253,19 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $DiagnosticEntriesTable(this);
   late final $SchoolTimetableEntriesTable schoolTimetableEntries =
       $SchoolTimetableEntriesTable(this);
+  late final $CircularRecordsTable circularRecords = $CircularRecordsTable(
+    this,
+  );
+  late final $CircularFilesTable circularFiles = $CircularFilesTable(this);
+  late final $CircularLocalStatesTable circularLocalStates =
+      $CircularLocalStatesTable(this);
+  late final $CircularCalendarEventsTable circularCalendarEvents =
+      $CircularCalendarEventsTable(this);
+  late final $CircularSettingsTable circularSettings = $CircularSettingsTable(
+    this,
+  );
+  late final $CircularDeletionMarkersTable circularDeletionMarkers =
+      $CircularDeletionMarkersTable(this);
   late final Index profilesByConnectionYear = Index(
     'profiles_by_connection_year',
     'CREATE INDEX profiles_by_connection_year ON student_profiles (connection_id, academic_year)',
@@ -6505,6 +9303,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+    circularSearch,
     localUsers,
     argoConnections,
     studentProfiles,
@@ -6518,6 +9317,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     homeworkIdentityMappings,
     diagnosticEntries,
     schoolTimetableEntries,
+    circularRecords,
+    circularFiles,
+    circularLocalStates,
+    circularCalendarEvents,
+    circularSettings,
+    circularDeletionMarkers,
     profilesByConnectionYear,
     subjectsByProfileYear,
     sourceRecordsByProfileDay,
@@ -6529,6 +9334,269 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
 }
 
+typedef $CircularSearchCreateCompanionBuilder =
+    CircularSearchCompanion Function({
+      required String profileId,
+      required String circularId,
+      required String attachmentId,
+      required String page,
+      required String number,
+      required String title,
+      required String body,
+      required String attachmentText,
+      Value<int> rowid,
+    });
+typedef $CircularSearchUpdateCompanionBuilder =
+    CircularSearchCompanion Function({
+      Value<String> profileId,
+      Value<String> circularId,
+      Value<String> attachmentId,
+      Value<String> page,
+      Value<String> number,
+      Value<String> title,
+      Value<String> body,
+      Value<String> attachmentText,
+      Value<int> rowid,
+    });
+
+class $CircularSearchFilterComposer
+    extends Composer<_$AppDatabase, CircularSearch> {
+  $CircularSearchFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get circularId => $composableBuilder(
+    column: $table.circularId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get attachmentId => $composableBuilder(
+    column: $table.attachmentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get attachmentText => $composableBuilder(
+    column: $table.attachmentText,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $CircularSearchOrderingComposer
+    extends Composer<_$AppDatabase, CircularSearch> {
+  $CircularSearchOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get circularId => $composableBuilder(
+    column: $table.circularId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get attachmentId => $composableBuilder(
+    column: $table.attachmentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get attachmentText => $composableBuilder(
+    column: $table.attachmentText,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $CircularSearchAnnotationComposer
+    extends Composer<_$AppDatabase, CircularSearch> {
+  $CircularSearchAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
+
+  GeneratedColumn<String> get circularId => $composableBuilder(
+    column: $table.circularId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get attachmentId => $composableBuilder(
+    column: $table.attachmentId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get page =>
+      $composableBuilder(column: $table.page, builder: (column) => column);
+
+  GeneratedColumn<String> get number =>
+      $composableBuilder(column: $table.number, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get attachmentText => $composableBuilder(
+    column: $table.attachmentText,
+    builder: (column) => column,
+  );
+}
+
+class $CircularSearchTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          CircularSearch,
+          CircularSearchData,
+          $CircularSearchFilterComposer,
+          $CircularSearchOrderingComposer,
+          $CircularSearchAnnotationComposer,
+          $CircularSearchCreateCompanionBuilder,
+          $CircularSearchUpdateCompanionBuilder,
+          (
+            CircularSearchData,
+            BaseReferences<_$AppDatabase, CircularSearch, CircularSearchData>,
+          ),
+          CircularSearchData,
+          PrefetchHooks Function()
+        > {
+  $CircularSearchTableManager(_$AppDatabase db, CircularSearch table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $CircularSearchFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $CircularSearchOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $CircularSearchAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> profileId = const Value.absent(),
+                Value<String> circularId = const Value.absent(),
+                Value<String> attachmentId = const Value.absent(),
+                Value<String> page = const Value.absent(),
+                Value<String> number = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<String> attachmentText = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CircularSearchCompanion(
+                profileId: profileId,
+                circularId: circularId,
+                attachmentId: attachmentId,
+                page: page,
+                number: number,
+                title: title,
+                body: body,
+                attachmentText: attachmentText,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String profileId,
+                required String circularId,
+                required String attachmentId,
+                required String page,
+                required String number,
+                required String title,
+                required String body,
+                required String attachmentText,
+                Value<int> rowid = const Value.absent(),
+              }) => CircularSearchCompanion.insert(
+                profileId: profileId,
+                circularId: circularId,
+                attachmentId: attachmentId,
+                page: page,
+                number: number,
+                title: title,
+                body: body,
+                attachmentText: attachmentText,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $CircularSearchProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      CircularSearch,
+      CircularSearchData,
+      $CircularSearchFilterComposer,
+      $CircularSearchOrderingComposer,
+      $CircularSearchAnnotationComposer,
+      $CircularSearchCreateCompanionBuilder,
+      $CircularSearchUpdateCompanionBuilder,
+      (
+        CircularSearchData,
+        BaseReferences<_$AppDatabase, CircularSearch, CircularSearchData>,
+      ),
+      CircularSearchData,
+      PrefetchHooks Function()
+    >;
 typedef $$LocalUsersTableCreateCompanionBuilder =
     LocalUsersCompanion Function({
       required String id,
@@ -13014,10 +16082,1294 @@ typedef $$SchoolTimetableEntriesTableProcessedTableManager =
       SchoolTimetableEntry,
       PrefetchHooks Function({bool profileId})
     >;
+typedef $$CircularRecordsTableCreateCompanionBuilder =
+    CircularRecordsCompanion Function({
+      required String profileId,
+      required String sourceId,
+      required String recordJson,
+      required String revision,
+      Value<int?> publishedAt,
+      Value<bool> removed,
+      Value<int> rowid,
+    });
+typedef $$CircularRecordsTableUpdateCompanionBuilder =
+    CircularRecordsCompanion Function({
+      Value<String> profileId,
+      Value<String> sourceId,
+      Value<String> recordJson,
+      Value<String> revision,
+      Value<int?> publishedAt,
+      Value<bool> removed,
+      Value<int> rowid,
+    });
+
+class $$CircularRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $CircularRecordsTable> {
+  $$CircularRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recordJson => $composableBuilder(
+    column: $table.recordJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get publishedAt => $composableBuilder(
+    column: $table.publishedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get removed => $composableBuilder(
+    column: $table.removed,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CircularRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CircularRecordsTable> {
+  $$CircularRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recordJson => $composableBuilder(
+    column: $table.recordJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get publishedAt => $composableBuilder(
+    column: $table.publishedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get removed => $composableBuilder(
+    column: $table.removed,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CircularRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CircularRecordsTable> {
+  $$CircularRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumn<String> get recordJson => $composableBuilder(
+    column: $table.recordJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<int> get publishedAt => $composableBuilder(
+    column: $table.publishedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get removed =>
+      $composableBuilder(column: $table.removed, builder: (column) => column);
+}
+
+class $$CircularRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CircularRecordsTable,
+          CircularRecord,
+          $$CircularRecordsTableFilterComposer,
+          $$CircularRecordsTableOrderingComposer,
+          $$CircularRecordsTableAnnotationComposer,
+          $$CircularRecordsTableCreateCompanionBuilder,
+          $$CircularRecordsTableUpdateCompanionBuilder,
+          (
+            CircularRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $CircularRecordsTable,
+              CircularRecord
+            >,
+          ),
+          CircularRecord,
+          PrefetchHooks Function()
+        > {
+  $$CircularRecordsTableTableManager(
+    _$AppDatabase db,
+    $CircularRecordsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CircularRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CircularRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CircularRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> profileId = const Value.absent(),
+                Value<String> sourceId = const Value.absent(),
+                Value<String> recordJson = const Value.absent(),
+                Value<String> revision = const Value.absent(),
+                Value<int?> publishedAt = const Value.absent(),
+                Value<bool> removed = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CircularRecordsCompanion(
+                profileId: profileId,
+                sourceId: sourceId,
+                recordJson: recordJson,
+                revision: revision,
+                publishedAt: publishedAt,
+                removed: removed,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String profileId,
+                required String sourceId,
+                required String recordJson,
+                required String revision,
+                Value<int?> publishedAt = const Value.absent(),
+                Value<bool> removed = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CircularRecordsCompanion.insert(
+                profileId: profileId,
+                sourceId: sourceId,
+                recordJson: recordJson,
+                revision: revision,
+                publishedAt: publishedAt,
+                removed: removed,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CircularRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CircularRecordsTable,
+      CircularRecord,
+      $$CircularRecordsTableFilterComposer,
+      $$CircularRecordsTableOrderingComposer,
+      $$CircularRecordsTableAnnotationComposer,
+      $$CircularRecordsTableCreateCompanionBuilder,
+      $$CircularRecordsTableUpdateCompanionBuilder,
+      (
+        CircularRecord,
+        BaseReferences<_$AppDatabase, $CircularRecordsTable, CircularRecord>,
+      ),
+      CircularRecord,
+      PrefetchHooks Function()
+    >;
+typedef $$CircularFilesTableCreateCompanionBuilder =
+    CircularFilesCompanion Function({
+      required String profileId,
+      required String circularId,
+      required String sourceId,
+      required String name,
+      required String revision,
+      required String status,
+      Value<Uint8List?> original,
+      Value<String> pagesJson,
+      Value<int> rowid,
+    });
+typedef $$CircularFilesTableUpdateCompanionBuilder =
+    CircularFilesCompanion Function({
+      Value<String> profileId,
+      Value<String> circularId,
+      Value<String> sourceId,
+      Value<String> name,
+      Value<String> revision,
+      Value<String> status,
+      Value<Uint8List?> original,
+      Value<String> pagesJson,
+      Value<int> rowid,
+    });
+
+class $$CircularFilesTableFilterComposer
+    extends Composer<_$AppDatabase, $CircularFilesTable> {
+  $$CircularFilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get circularId => $composableBuilder(
+    column: $table.circularId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get original => $composableBuilder(
+    column: $table.original,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pagesJson => $composableBuilder(
+    column: $table.pagesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CircularFilesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CircularFilesTable> {
+  $$CircularFilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get circularId => $composableBuilder(
+    column: $table.circularId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get original => $composableBuilder(
+    column: $table.original,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pagesJson => $composableBuilder(
+    column: $table.pagesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CircularFilesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CircularFilesTable> {
+  $$CircularFilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
+
+  GeneratedColumn<String> get circularId => $composableBuilder(
+    column: $table.circularId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get original =>
+      $composableBuilder(column: $table.original, builder: (column) => column);
+
+  GeneratedColumn<String> get pagesJson =>
+      $composableBuilder(column: $table.pagesJson, builder: (column) => column);
+}
+
+class $$CircularFilesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CircularFilesTable,
+          CircularFile,
+          $$CircularFilesTableFilterComposer,
+          $$CircularFilesTableOrderingComposer,
+          $$CircularFilesTableAnnotationComposer,
+          $$CircularFilesTableCreateCompanionBuilder,
+          $$CircularFilesTableUpdateCompanionBuilder,
+          (
+            CircularFile,
+            BaseReferences<_$AppDatabase, $CircularFilesTable, CircularFile>,
+          ),
+          CircularFile,
+          PrefetchHooks Function()
+        > {
+  $$CircularFilesTableTableManager(_$AppDatabase db, $CircularFilesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CircularFilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CircularFilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CircularFilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> profileId = const Value.absent(),
+                Value<String> circularId = const Value.absent(),
+                Value<String> sourceId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> revision = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<Uint8List?> original = const Value.absent(),
+                Value<String> pagesJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CircularFilesCompanion(
+                profileId: profileId,
+                circularId: circularId,
+                sourceId: sourceId,
+                name: name,
+                revision: revision,
+                status: status,
+                original: original,
+                pagesJson: pagesJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String profileId,
+                required String circularId,
+                required String sourceId,
+                required String name,
+                required String revision,
+                required String status,
+                Value<Uint8List?> original = const Value.absent(),
+                Value<String> pagesJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CircularFilesCompanion.insert(
+                profileId: profileId,
+                circularId: circularId,
+                sourceId: sourceId,
+                name: name,
+                revision: revision,
+                status: status,
+                original: original,
+                pagesJson: pagesJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CircularFilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CircularFilesTable,
+      CircularFile,
+      $$CircularFilesTableFilterComposer,
+      $$CircularFilesTableOrderingComposer,
+      $$CircularFilesTableAnnotationComposer,
+      $$CircularFilesTableCreateCompanionBuilder,
+      $$CircularFilesTableUpdateCompanionBuilder,
+      (
+        CircularFile,
+        BaseReferences<_$AppDatabase, $CircularFilesTable, CircularFile>,
+      ),
+      CircularFile,
+      PrefetchHooks Function()
+    >;
+typedef $$CircularLocalStatesTableCreateCompanionBuilder =
+    CircularLocalStatesCompanion Function({
+      required String profileId,
+      required String circularId,
+      Value<bool> isRead,
+      Value<bool> isSaved,
+      Value<int> rowid,
+    });
+typedef $$CircularLocalStatesTableUpdateCompanionBuilder =
+    CircularLocalStatesCompanion Function({
+      Value<String> profileId,
+      Value<String> circularId,
+      Value<bool> isRead,
+      Value<bool> isSaved,
+      Value<int> rowid,
+    });
+
+class $$CircularLocalStatesTableFilterComposer
+    extends Composer<_$AppDatabase, $CircularLocalStatesTable> {
+  $$CircularLocalStatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get circularId => $composableBuilder(
+    column: $table.circularId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isRead => $composableBuilder(
+    column: $table.isRead,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSaved => $composableBuilder(
+    column: $table.isSaved,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CircularLocalStatesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CircularLocalStatesTable> {
+  $$CircularLocalStatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get circularId => $composableBuilder(
+    column: $table.circularId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isRead => $composableBuilder(
+    column: $table.isRead,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isSaved => $composableBuilder(
+    column: $table.isSaved,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CircularLocalStatesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CircularLocalStatesTable> {
+  $$CircularLocalStatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
+
+  GeneratedColumn<String> get circularId => $composableBuilder(
+    column: $table.circularId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isRead =>
+      $composableBuilder(column: $table.isRead, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSaved =>
+      $composableBuilder(column: $table.isSaved, builder: (column) => column);
+}
+
+class $$CircularLocalStatesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CircularLocalStatesTable,
+          CircularLocalState,
+          $$CircularLocalStatesTableFilterComposer,
+          $$CircularLocalStatesTableOrderingComposer,
+          $$CircularLocalStatesTableAnnotationComposer,
+          $$CircularLocalStatesTableCreateCompanionBuilder,
+          $$CircularLocalStatesTableUpdateCompanionBuilder,
+          (
+            CircularLocalState,
+            BaseReferences<
+              _$AppDatabase,
+              $CircularLocalStatesTable,
+              CircularLocalState
+            >,
+          ),
+          CircularLocalState,
+          PrefetchHooks Function()
+        > {
+  $$CircularLocalStatesTableTableManager(
+    _$AppDatabase db,
+    $CircularLocalStatesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CircularLocalStatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CircularLocalStatesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$CircularLocalStatesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> profileId = const Value.absent(),
+                Value<String> circularId = const Value.absent(),
+                Value<bool> isRead = const Value.absent(),
+                Value<bool> isSaved = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CircularLocalStatesCompanion(
+                profileId: profileId,
+                circularId: circularId,
+                isRead: isRead,
+                isSaved: isSaved,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String profileId,
+                required String circularId,
+                Value<bool> isRead = const Value.absent(),
+                Value<bool> isSaved = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CircularLocalStatesCompanion.insert(
+                profileId: profileId,
+                circularId: circularId,
+                isRead: isRead,
+                isSaved: isSaved,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CircularLocalStatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CircularLocalStatesTable,
+      CircularLocalState,
+      $$CircularLocalStatesTableFilterComposer,
+      $$CircularLocalStatesTableOrderingComposer,
+      $$CircularLocalStatesTableAnnotationComposer,
+      $$CircularLocalStatesTableCreateCompanionBuilder,
+      $$CircularLocalStatesTableUpdateCompanionBuilder,
+      (
+        CircularLocalState,
+        BaseReferences<
+          _$AppDatabase,
+          $CircularLocalStatesTable,
+          CircularLocalState
+        >,
+      ),
+      CircularLocalState,
+      PrefetchHooks Function()
+    >;
+typedef $$CircularCalendarEventsTableCreateCompanionBuilder =
+    CircularCalendarEventsCompanion Function({
+      required String profileId,
+      required String eventId,
+      required String circularId,
+      required String eventJson,
+      Value<int> rowid,
+    });
+typedef $$CircularCalendarEventsTableUpdateCompanionBuilder =
+    CircularCalendarEventsCompanion Function({
+      Value<String> profileId,
+      Value<String> eventId,
+      Value<String> circularId,
+      Value<String> eventJson,
+      Value<int> rowid,
+    });
+
+class $$CircularCalendarEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $CircularCalendarEventsTable> {
+  $$CircularCalendarEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get circularId => $composableBuilder(
+    column: $table.circularId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eventJson => $composableBuilder(
+    column: $table.eventJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CircularCalendarEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CircularCalendarEventsTable> {
+  $$CircularCalendarEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get circularId => $composableBuilder(
+    column: $table.circularId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eventJson => $composableBuilder(
+    column: $table.eventJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CircularCalendarEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CircularCalendarEventsTable> {
+  $$CircularCalendarEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
+
+  GeneratedColumn<String> get eventId =>
+      $composableBuilder(column: $table.eventId, builder: (column) => column);
+
+  GeneratedColumn<String> get circularId => $composableBuilder(
+    column: $table.circularId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get eventJson =>
+      $composableBuilder(column: $table.eventJson, builder: (column) => column);
+}
+
+class $$CircularCalendarEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CircularCalendarEventsTable,
+          CircularCalendarEvent,
+          $$CircularCalendarEventsTableFilterComposer,
+          $$CircularCalendarEventsTableOrderingComposer,
+          $$CircularCalendarEventsTableAnnotationComposer,
+          $$CircularCalendarEventsTableCreateCompanionBuilder,
+          $$CircularCalendarEventsTableUpdateCompanionBuilder,
+          (
+            CircularCalendarEvent,
+            BaseReferences<
+              _$AppDatabase,
+              $CircularCalendarEventsTable,
+              CircularCalendarEvent
+            >,
+          ),
+          CircularCalendarEvent,
+          PrefetchHooks Function()
+        > {
+  $$CircularCalendarEventsTableTableManager(
+    _$AppDatabase db,
+    $CircularCalendarEventsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CircularCalendarEventsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$CircularCalendarEventsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$CircularCalendarEventsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> profileId = const Value.absent(),
+                Value<String> eventId = const Value.absent(),
+                Value<String> circularId = const Value.absent(),
+                Value<String> eventJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CircularCalendarEventsCompanion(
+                profileId: profileId,
+                eventId: eventId,
+                circularId: circularId,
+                eventJson: eventJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String profileId,
+                required String eventId,
+                required String circularId,
+                required String eventJson,
+                Value<int> rowid = const Value.absent(),
+              }) => CircularCalendarEventsCompanion.insert(
+                profileId: profileId,
+                eventId: eventId,
+                circularId: circularId,
+                eventJson: eventJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CircularCalendarEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CircularCalendarEventsTable,
+      CircularCalendarEvent,
+      $$CircularCalendarEventsTableFilterComposer,
+      $$CircularCalendarEventsTableOrderingComposer,
+      $$CircularCalendarEventsTableAnnotationComposer,
+      $$CircularCalendarEventsTableCreateCompanionBuilder,
+      $$CircularCalendarEventsTableUpdateCompanionBuilder,
+      (
+        CircularCalendarEvent,
+        BaseReferences<
+          _$AppDatabase,
+          $CircularCalendarEventsTable,
+          CircularCalendarEvent
+        >,
+      ),
+      CircularCalendarEvent,
+      PrefetchHooks Function()
+    >;
+typedef $$CircularSettingsTableCreateCompanionBuilder =
+    CircularSettingsCompanion Function({
+      required String profileId,
+      Value<bool> enabled,
+      Value<int> advanceDays,
+      Value<String> notificationLedger,
+      Value<DateTime?> lastSuccess,
+      Value<int> rowid,
+    });
+typedef $$CircularSettingsTableUpdateCompanionBuilder =
+    CircularSettingsCompanion Function({
+      Value<String> profileId,
+      Value<bool> enabled,
+      Value<int> advanceDays,
+      Value<String> notificationLedger,
+      Value<DateTime?> lastSuccess,
+      Value<int> rowid,
+    });
+
+class $$CircularSettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $CircularSettingsTable> {
+  $$CircularSettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get advanceDays => $composableBuilder(
+    column: $table.advanceDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notificationLedger => $composableBuilder(
+    column: $table.notificationLedger,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSuccess => $composableBuilder(
+    column: $table.lastSuccess,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CircularSettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CircularSettingsTable> {
+  $$CircularSettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get advanceDays => $composableBuilder(
+    column: $table.advanceDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notificationLedger => $composableBuilder(
+    column: $table.notificationLedger,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSuccess => $composableBuilder(
+    column: $table.lastSuccess,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CircularSettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CircularSettingsTable> {
+  $$CircularSettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<int> get advanceDays => $composableBuilder(
+    column: $table.advanceDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notificationLedger => $composableBuilder(
+    column: $table.notificationLedger,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastSuccess => $composableBuilder(
+    column: $table.lastSuccess,
+    builder: (column) => column,
+  );
+}
+
+class $$CircularSettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CircularSettingsTable,
+          CircularSetting,
+          $$CircularSettingsTableFilterComposer,
+          $$CircularSettingsTableOrderingComposer,
+          $$CircularSettingsTableAnnotationComposer,
+          $$CircularSettingsTableCreateCompanionBuilder,
+          $$CircularSettingsTableUpdateCompanionBuilder,
+          (
+            CircularSetting,
+            BaseReferences<
+              _$AppDatabase,
+              $CircularSettingsTable,
+              CircularSetting
+            >,
+          ),
+          CircularSetting,
+          PrefetchHooks Function()
+        > {
+  $$CircularSettingsTableTableManager(
+    _$AppDatabase db,
+    $CircularSettingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CircularSettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CircularSettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CircularSettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> profileId = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<int> advanceDays = const Value.absent(),
+                Value<String> notificationLedger = const Value.absent(),
+                Value<DateTime?> lastSuccess = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CircularSettingsCompanion(
+                profileId: profileId,
+                enabled: enabled,
+                advanceDays: advanceDays,
+                notificationLedger: notificationLedger,
+                lastSuccess: lastSuccess,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String profileId,
+                Value<bool> enabled = const Value.absent(),
+                Value<int> advanceDays = const Value.absent(),
+                Value<String> notificationLedger = const Value.absent(),
+                Value<DateTime?> lastSuccess = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CircularSettingsCompanion.insert(
+                profileId: profileId,
+                enabled: enabled,
+                advanceDays: advanceDays,
+                notificationLedger: notificationLedger,
+                lastSuccess: lastSuccess,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CircularSettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CircularSettingsTable,
+      CircularSetting,
+      $$CircularSettingsTableFilterComposer,
+      $$CircularSettingsTableOrderingComposer,
+      $$CircularSettingsTableAnnotationComposer,
+      $$CircularSettingsTableCreateCompanionBuilder,
+      $$CircularSettingsTableUpdateCompanionBuilder,
+      (
+        CircularSetting,
+        BaseReferences<_$AppDatabase, $CircularSettingsTable, CircularSetting>,
+      ),
+      CircularSetting,
+      PrefetchHooks Function()
+    >;
+typedef $$CircularDeletionMarkersTableCreateCompanionBuilder =
+    CircularDeletionMarkersCompanion Function({
+      required String profileId,
+      required String sourceId,
+      required String revision,
+      Value<int> rowid,
+    });
+typedef $$CircularDeletionMarkersTableUpdateCompanionBuilder =
+    CircularDeletionMarkersCompanion Function({
+      Value<String> profileId,
+      Value<String> sourceId,
+      Value<String> revision,
+      Value<int> rowid,
+    });
+
+class $$CircularDeletionMarkersTableFilterComposer
+    extends Composer<_$AppDatabase, $CircularDeletionMarkersTable> {
+  $$CircularDeletionMarkersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CircularDeletionMarkersTableOrderingComposer
+    extends Composer<_$AppDatabase, $CircularDeletionMarkersTable> {
+  $$CircularDeletionMarkersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CircularDeletionMarkersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CircularDeletionMarkersTable> {
+  $$CircularDeletionMarkersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumn<String> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+}
+
+class $$CircularDeletionMarkersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CircularDeletionMarkersTable,
+          CircularDeletionMarker,
+          $$CircularDeletionMarkersTableFilterComposer,
+          $$CircularDeletionMarkersTableOrderingComposer,
+          $$CircularDeletionMarkersTableAnnotationComposer,
+          $$CircularDeletionMarkersTableCreateCompanionBuilder,
+          $$CircularDeletionMarkersTableUpdateCompanionBuilder,
+          (
+            CircularDeletionMarker,
+            BaseReferences<
+              _$AppDatabase,
+              $CircularDeletionMarkersTable,
+              CircularDeletionMarker
+            >,
+          ),
+          CircularDeletionMarker,
+          PrefetchHooks Function()
+        > {
+  $$CircularDeletionMarkersTableTableManager(
+    _$AppDatabase db,
+    $CircularDeletionMarkersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CircularDeletionMarkersTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$CircularDeletionMarkersTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$CircularDeletionMarkersTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> profileId = const Value.absent(),
+                Value<String> sourceId = const Value.absent(),
+                Value<String> revision = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CircularDeletionMarkersCompanion(
+                profileId: profileId,
+                sourceId: sourceId,
+                revision: revision,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String profileId,
+                required String sourceId,
+                required String revision,
+                Value<int> rowid = const Value.absent(),
+              }) => CircularDeletionMarkersCompanion.insert(
+                profileId: profileId,
+                sourceId: sourceId,
+                revision: revision,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CircularDeletionMarkersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CircularDeletionMarkersTable,
+      CircularDeletionMarker,
+      $$CircularDeletionMarkersTableFilterComposer,
+      $$CircularDeletionMarkersTableOrderingComposer,
+      $$CircularDeletionMarkersTableAnnotationComposer,
+      $$CircularDeletionMarkersTableCreateCompanionBuilder,
+      $$CircularDeletionMarkersTableUpdateCompanionBuilder,
+      (
+        CircularDeletionMarker,
+        BaseReferences<
+          _$AppDatabase,
+          $CircularDeletionMarkersTable,
+          CircularDeletionMarker
+        >,
+      ),
+      CircularDeletionMarker,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
+  $CircularSearchTableManager get circularSearch =>
+      $CircularSearchTableManager(_db, _db.circularSearch);
   $$LocalUsersTableTableManager get localUsers =>
       $$LocalUsersTableTableManager(_db, _db.localUsers);
   $$ArgoConnectionsTableTableManager get argoConnections =>
@@ -13049,5 +17401,23 @@ class $AppDatabaseManager {
       $$SchoolTimetableEntriesTableTableManager(
         _db,
         _db.schoolTimetableEntries,
+      );
+  $$CircularRecordsTableTableManager get circularRecords =>
+      $$CircularRecordsTableTableManager(_db, _db.circularRecords);
+  $$CircularFilesTableTableManager get circularFiles =>
+      $$CircularFilesTableTableManager(_db, _db.circularFiles);
+  $$CircularLocalStatesTableTableManager get circularLocalStates =>
+      $$CircularLocalStatesTableTableManager(_db, _db.circularLocalStates);
+  $$CircularCalendarEventsTableTableManager get circularCalendarEvents =>
+      $$CircularCalendarEventsTableTableManager(
+        _db,
+        _db.circularCalendarEvents,
+      );
+  $$CircularSettingsTableTableManager get circularSettings =>
+      $$CircularSettingsTableTableManager(_db, _db.circularSettings);
+  $$CircularDeletionMarkersTableTableManager get circularDeletionMarkers =>
+      $$CircularDeletionMarkersTableTableManager(
+        _db,
+        _db.circularDeletionMarkers,
       );
 }

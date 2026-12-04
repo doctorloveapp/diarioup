@@ -8,6 +8,8 @@ import 'generated/schema.dart';
 
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v5.dart' as v5;
+import 'generated/schema_v6.dart' as v6;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -35,6 +37,69 @@ void main() {
       });
     }
   });
+
+  test(
+    'migration from v5 to v6 preserves circulars, PDFs and search index',
+    () async {
+      final pdf = Uint8List.fromList([37, 80, 68, 70, 45, 49, 46, 52]);
+      await verifier.testWithDataIntegrity(
+        oldVersion: 5,
+        newVersion: 6,
+        createOld: v5.DatabaseAtV5.new,
+        createNew: v6.DatabaseAtV6.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insert(
+            oldDb.circularRecords,
+            v5.CircularRecordsCompanion.insert(
+              profileId: 'p1',
+              sourceId: 'c1',
+              recordJson: '{"title":"Avviso"}',
+              revision: 'r1',
+            ),
+          );
+          batch.insert(
+            oldDb.circularFiles,
+            v5.CircularFilesCompanion.insert(
+              profileId: 'p1',
+              circularId: 'c1',
+              sourceId: 'a1',
+              name: 'allegato.pdf',
+              revision: 'r1',
+              status: 'indexed',
+              original: Value(pdf),
+            ),
+          );
+          batch.customStatement(
+            "INSERT INTO circular_search (profile_id, circular_id, title) VALUES ('p1','c1','Avviso')",
+          );
+        },
+        validateItems: (newDb) async {
+          expect(
+            (await newDb.select(newDb.circularRecords).getSingle()).sourceId,
+            'c1',
+          );
+          expect(
+            (await newDb.select(newDb.circularFiles).getSingle()).original,
+            orderedEquals(pdf),
+          );
+          expect(
+            (await newDb
+                    .customSelect(
+                      "SELECT circular_id FROM circular_search WHERE circular_search MATCH 'avviso'",
+                    )
+                    .getSingle())
+                .read<String>('circular_id'),
+            'c1',
+          );
+          expect(
+            await newDb.select(newDb.circularDeletionMarkers).get(),
+            isEmpty,
+          );
+        },
+      );
+    },
+  );
 
   test('migration from v1 to v2 does not corrupt data', () async {
     final timestamp = DateTime.utc(2026, 9, 28, 12);

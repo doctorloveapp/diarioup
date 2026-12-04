@@ -16,10 +16,12 @@ import '../../domain/reminders/reminder_preferences.dart';
 import '../../domain/sync/didup_sync.dart';
 import '../../domain/timetable/timetable_entry.dart' as domain;
 import 'tables.dart';
+import '../circulars/circular_tables.dart';
 
 part 'app_database.g.dart';
 
 @DriftDatabase(
+  include: {'../circulars/circular_search.drift'},
   tables: <Type>[
     LocalUsers,
     ArgoConnections,
@@ -34,6 +36,12 @@ part 'app_database.g.dart';
     HomeworkIdentityMappings,
     DiagnosticEntries,
     SchoolTimetableEntries,
+    CircularRecords,
+    CircularFiles,
+    CircularLocalStates,
+    CircularCalendarEvents,
+    CircularSettings,
+    CircularDeletionMarkers,
   ],
 )
 final class AppDatabase extends _$AppDatabase {
@@ -42,23 +50,37 @@ final class AppDatabase extends _$AppDatabase {
   final Uuid _uuid;
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (Migrator migrator) => migrator.createAll(),
+    onCreate: (Migrator migrator) async {
+      await migrator.createAll();
+      await createCircularSearchIndex();
+    },
     onUpgrade: (Migrator migrator, int from, int to) async {
-      if (from < 2) {
+      if (from < 2 && to >= 2) {
         await migrator.addColumn(homeworkItems, homeworkItems.personalNote);
       }
-      if (from < 3) {
+      if (from < 3 && to >= 3) {
         await migrator.createTable(diagnosticEntries);
       }
-      if (from < 4) {
+      if (from < 4 && to >= 4) {
         await migrator.createTable(schoolTimetableEntries);
         await migrator.createIndex(timetableByProfileDayPeriod);
       }
-      if (to > 4) {
+      if (from < 5 && to >= 5) {
+        await migrator.createTable(circularRecords);
+        await migrator.createTable(circularFiles);
+        await migrator.createTable(circularLocalStates);
+        await migrator.createTable(circularCalendarEvents);
+        await migrator.createTable(circularSettings);
+        await createCircularSearchIndex();
+      }
+      if (from < 6 && to >= 6) {
+        await migrator.createTable(circularDeletionMarkers);
+      }
+      if (to > 6) {
         throw StateError('Migrazione database non definita: $from -> $to');
       }
     },
@@ -74,6 +96,14 @@ final class AppDatabase extends _$AppDatabase {
       }
     },
   );
+
+  Future<void> createCircularSearchIndex() => customStatement('''
+    CREATE VIRTUAL TABLE IF NOT EXISTS circular_search USING fts5(
+      profile_id UNINDEXED, circular_id UNINDEXED, attachment_id UNINDEXED,
+      page UNINDEXED, number, title, body, attachment_text,
+      tokenize = 'unicode61 remove_diacritics 2'
+    )
+  ''');
 
   Stream<List<DiagnosticEvent>> watchRecentDiagnosticEvents() {
     final query = select(diagnosticEntries)

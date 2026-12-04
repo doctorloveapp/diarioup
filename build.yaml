@@ -3,6 +3,8 @@ targets:
     builders:
       drift_dev:
         options:
+          sqlite_modules:
+            - fts5
           databases:
             app_database: lib/src/data/database/app_database.dart
           schema_dir: drift_schemas/

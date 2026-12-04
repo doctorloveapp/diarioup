@@ -20,6 +20,7 @@ final class LocalAppDataEraser implements AppDataEraser {
     required DatabaseKeyStore databaseKeyStore,
     required SessionStore sessionStore,
     required ReminderService reminderService,
+    Future<void> Function()? beforeErasure,
     Future<Directory> Function()? documentsDirectoryLoader,
     Future<Directory> Function()? temporaryDirectoryLoader,
   }) : _database = database,
@@ -27,6 +28,7 @@ final class LocalAppDataEraser implements AppDataEraser {
        _databaseKeyStore = databaseKeyStore,
        _sessionStore = sessionStore,
        _reminderService = reminderService,
+       _beforeErasure = beforeErasure,
        _documentsDirectoryLoader =
            documentsDirectoryLoader ?? getApplicationDocumentsDirectory,
        _temporaryDirectoryLoader =
@@ -37,6 +39,7 @@ final class LocalAppDataEraser implements AppDataEraser {
   final DatabaseKeyStore _databaseKeyStore;
   final SessionStore _sessionStore;
   final ReminderService _reminderService;
+  final Future<void> Function()? _beforeErasure;
   final Future<Directory> Function() _documentsDirectoryLoader;
   final Future<Directory> Function() _temporaryDirectoryLoader;
 
@@ -52,6 +55,9 @@ final class LocalAppDataEraser implements AppDataEraser {
       }
     }
 
+    await attempt(() async {
+      await _beforeErasure?.call();
+    });
     await attempt(_reminderService.cancelAll);
     await attempt(_sessionStore.clear);
     await attempt(() async {
