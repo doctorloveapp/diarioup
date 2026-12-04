@@ -134,7 +134,7 @@ final class DidupCircularSource implements CircularSource {
     profileId: profileId,
     attachmentId: attachment.id,
     studentBoard: circular.studentBoard,
-    format: attachment.format ?? (throw const InvalidPayloadFailure()),
+    format: attachment.format,
     cancelToken: token,
   );
 }

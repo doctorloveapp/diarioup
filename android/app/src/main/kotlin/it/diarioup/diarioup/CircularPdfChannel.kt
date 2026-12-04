@@ -3,11 +3,13 @@ package it.diarioup.diarioup
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
+import android.webkit.MimeTypeMap
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.text.PDFTextStripper
@@ -18,7 +20,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.concurrent.Executors
 
-/** Local, serial and bounded PDF processing. No cloud API, credentials or logs. */
+/** Local, serial and bounded PDF and image processing. */
 class CircularPdfChannel(private val activity: Activity, messenger: BinaryMessenger) {
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -45,8 +47,8 @@ class CircularPdfChannel(private val activity: Activity, messenger: BinaryMessen
                 return@setMethodCallHandler
             }
             val bytes = call.argument<ByteArray>("bytes")
-            if (bytes == null || bytes.size > 20 * 1024 * 1024 || bytes.size < 8) {
-                result.error("invalid_pdf", "PDF non disponibile o troppo grande.", null)
+            if (bytes == null || bytes.size > 20 * 1024 * 1024 || bytes.isEmpty()) {
+                result.error("invalid_attachment", "Allegato non disponibile o troppo grande.", null)
             } else if (call.method == "save") {
                 if (saveResult != null) {
                     result.error("busy", "Salvataggio già aperto.", null)
@@ -54,12 +56,18 @@ class CircularPdfChannel(private val activity: Activity, messenger: BinaryMessen
                     saveResult = result
                     saveBytes = bytes
                     val name = (call.argument<String>("name") ?: "circolare.pdf")
-                        .substringAfterLast('/').substringAfterLast('\\').take(180)
+                        .substringAfterLast('/').substringAfterLast('\\').trim().take(180)
                     activity.startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
-                        type = if (name.endsWith(".xlsx", ignoreCase = true))
-                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                        else "application/pdf"
+                        type = when (name.substringAfterLast('.', "").lowercase()) {
+                            "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                            "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                            "odt" -> "application/vnd.oasis.opendocument.text"
+                            "csv" -> "text/csv"
+                            else -> MimeTypeMap.getSingleton()
+                                .getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase())
+                                ?: "application/octet-stream"
+                        }
                         putExtra(Intent.EXTRA_TITLE, name)
                     }, 19001)
                 }
@@ -69,11 +77,13 @@ class CircularPdfChannel(private val activity: Activity, messenger: BinaryMessen
                         val output: Any = when (call.method) {
                             "extract" -> extractPages(bytes)
                             "render" -> renderBytes(bytes, call.argument<Int>("page") ?: 1)
+                            "recognizeImage" -> recognizeImage(bytes)
+                            "previewImage" -> withImage(bytes, ::encodeBitmap)
                             else -> throw IllegalArgumentException()
                         }
                         main.post { if (!closed) result.success(output) }
                     } catch (_: Exception) {
-                        main.post { if (!closed) result.error("pdf_processing", "Elaborazione PDF non riuscita.", null) }
+                        main.post { if (!closed) result.error("attachment_processing", "Elaborazione allegato non riuscita.", null) }
                     }
                 }
             }
@@ -113,26 +123,10 @@ class CircularPdfChannel(private val activity: Activity, messenger: BinaryMessen
                     if (text.count { it.isLetterOrDigit() } < 12) {
                         ocr = true
                         try {
-                        if (tess == null) {
-                            val root = File(activity.filesDir, "circular_ocr")
-                            val data = File(root, "tessdata/ita.traineddata")
-                            data.parentFile!!.mkdirs()
-                            if (!data.exists()) activity.assets.open("tessdata/ita.traineddata").use { input ->
-                                data.outputStream().use { input.copyTo(it) }
-                            }
-                            val recognizer = TessBaseAPI()
-                            if (!recognizer.init(root.absolutePath, "ita")) {
-                                recognizer.recycle()
-                                throw IllegalStateException()
-                            }
-                            tess = recognizer
-                        }
-                        val image = renderBitmap(bytes, number, 1600)
-                        try {
-                            tess!!.setImage(image)
-                            text = tess!!.getUTF8Text().orEmpty().trim()
-                            tess!!.clear()
-                        } finally { image.recycle() }
+                            val recognizer = tess ?: createRecognizer().also { tess = it }
+                            val image = renderBitmap(bytes, number, 1600)
+                            try { text = recognize(recognizer, image) }
+                            finally { image.recycle() }
                         } catch (_: Exception) {
                             // Keep the original openable even if this page's OCR fails.
                         }
@@ -143,6 +137,54 @@ class CircularPdfChannel(private val activity: Activity, messenger: BinaryMessen
                 }
             } finally { tess?.recycle() }
         }
+    }
+
+    private fun createRecognizer(): TessBaseAPI {
+        val root = File(activity.filesDir, "circular_ocr")
+        val data = File(root, "tessdata/ita.traineddata")
+        data.parentFile!!.mkdirs()
+        if (!data.exists()) activity.assets.open("tessdata/ita.traineddata").use { input ->
+            data.outputStream().use { input.copyTo(it) }
+        }
+        val recognizer = TessBaseAPI()
+        if (!recognizer.init(root.absolutePath, "ita")) {
+            recognizer.recycle()
+            throw IllegalStateException()
+        }
+        return recognizer
+    }
+
+    private fun recognize(recognizer: TessBaseAPI, bitmap: Bitmap): String {
+        try {
+            recognizer.setImage(bitmap)
+            return recognizer.getUTF8Text().orEmpty().trim().take(3_000_000)
+        } finally { recognizer.clear() }
+    }
+
+    private fun recognizeImage(bytes: ByteArray): String = withImage(bytes) { bitmap ->
+        val recognizer = createRecognizer()
+        try { recognize(recognizer, bitmap) }
+        finally { recognizer.recycle() }
+    }
+
+    private fun <T> withImage(bytes: ByteArray, action: (Bitmap) -> T): T {
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        require(options.outMimeType in setOf("image/jpeg", "image/png"))
+        val size = maxOf(options.outWidth, options.outHeight)
+        require(options.outWidth > 0 && options.outHeight > 0 && size <= 32768)
+        var sample = 1
+        while (size / sample > 2400) sample *= 2
+        options.inJustDecodeBounds = false
+        options.inSampleSize = sample
+        val bitmap = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options))
+        try { return action(bitmap) }
+        finally { bitmap.recycle() }
+    }
+
+    private fun encodeBitmap(image: Bitmap): ByteArray = ByteArrayOutputStream().use { output ->
+        check(image.compress(Bitmap.CompressFormat.PNG, 100, output))
+        output.toByteArray()
     }
 
     private fun clearTemporaryPdfs(): Boolean {

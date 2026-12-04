@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../domain/circulars/circular.dart';
 import '../design_system/diarioup_tokens.dart';
 import '../l10n/circular_copy.dart';
+import 'attachment_pinch_zoom.dart';
 
 final class CircularWorkbookView extends StatefulWidget {
   const CircularWorkbookView({
@@ -19,6 +20,7 @@ final class CircularWorkbookView extends StatefulWidget {
 
 final class _CircularWorkbookViewState extends State<CircularWorkbookView> {
   late int _selection = widget.initialSheet.clamp(0, widget.sheets.length - 1);
+  late List<int> _columns = _columnsFor(widget.sheets[_selection]);
   final _horizontal = ScrollController();
   final _vertical = ScrollController();
 
@@ -30,13 +32,21 @@ final class _CircularWorkbookViewState extends State<CircularWorkbookView> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AttachmentPinchZoom(builder: _buildSheet);
+
+  Widget _buildSheet(
+    BuildContext context,
+    double scale,
+    ScrollPhysics? physics,
+  ) {
     final sheet = widget.sheets[_selection];
-    final columns = {for (final row in sheet.rows) ...row.cells.keys}.toList()
-      ..sort();
-    const columnWidth = 6.0 * DiarioUpSpacing.lg;
-    const numberWidth = 2.0 * DiarioUpSpacing.lg;
+    final columns = _columns;
+    final columnWidth = 6.0 * DiarioUpSpacing.lg * scale;
+    final numberWidth = 2.0 * DiarioUpSpacing.lg * scale;
     final colors = Theme.of(context).colorScheme;
+    final body = Theme.of(context).textTheme.bodyMedium!;
+    final cellStyle = body.copyWith(fontSize: body.fontSize! * scale);
     return Column(
       children: [
         Padding(
@@ -54,7 +64,10 @@ final class _CircularWorkbookViewState extends State<CircularWorkbookView> {
                   if (value == null) return;
                   if (_horizontal.hasClients) _horizontal.jumpTo(0);
                   if (_vertical.hasClients) _vertical.jumpTo(0);
-                  setState(() => _selection = value);
+                  setState(() {
+                    _selection = value;
+                    _columns = _columnsFor(widget.sheets[value]);
+                  });
                 },
                 items: [
                   for (final (index, item) in widget.sheets.indexed)
@@ -79,6 +92,7 @@ final class _CircularWorkbookViewState extends State<CircularWorkbookView> {
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 controller: _horizontal,
+                physics: physics,
                 child: SizedBox(
                   width: numberWidth + columnWidth * columns.length,
                   child: Column(
@@ -87,11 +101,16 @@ final class _CircularWorkbookViewState extends State<CircularWorkbookView> {
                         color: colors.surfaceContainerHigh,
                         child: Row(
                           children: [
-                            const SizedBox(width: numberWidth),
+                            SizedBox(width: numberWidth),
                             for (final column in columns)
                               SizedBox(
                                 width: columnWidth,
-                                child: Center(child: Text(_letter(column))),
+                                child: Center(
+                                  child: Text(
+                                    _letter(column),
+                                    style: cellStyle,
+                                  ),
+                                ),
                               ),
                           ],
                         ),
@@ -99,6 +118,7 @@ final class _CircularWorkbookViewState extends State<CircularWorkbookView> {
                       Expanded(
                         child: ListView.builder(
                           controller: _vertical,
+                          physics: physics,
                           itemCount: sheet.rows.length,
                           itemBuilder: (context, index) {
                             final row = sheet.rows[index];
@@ -118,6 +138,7 @@ final class _CircularWorkbookViewState extends State<CircularWorkbookView> {
                                       child: Text(
                                         '${row.number}',
                                         textAlign: TextAlign.center,
+                                        style: cellStyle,
                                       ),
                                     ),
                                   ),
@@ -130,6 +151,7 @@ final class _CircularWorkbookViewState extends State<CircularWorkbookView> {
                                         ),
                                         child: SelectableText(
                                           row.cells[column] ?? '',
+                                          style: cellStyle,
                                         ),
                                       ),
                                     ),
@@ -149,6 +171,9 @@ final class _CircularWorkbookViewState extends State<CircularWorkbookView> {
     );
   }
 }
+
+List<int> _columnsFor(CircularSheet sheet) =>
+    {for (final row in sheet.rows) ...row.cells.keys}.toList()..sort();
 
 String _letter(int column) {
   var remaining = column + 1;

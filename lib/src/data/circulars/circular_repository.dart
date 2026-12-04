@@ -13,6 +13,7 @@ import '../database/app_database.dart';
 import 'circular_analysis.dart';
 import 'circular_source.dart';
 import 'circular_workbook_reader.dart';
+import 'circular_attachment_reader.dart';
 import 'circular_notifications.dart';
 
 final class LocalCircularRepository implements CircularRepository {
@@ -260,20 +261,30 @@ final class LocalCircularRepository implements CircularRepository {
                     removed: const Value(false),
                   ),
                 );
-            final old =
-                await (database.select(database.circularFiles)..where(
-                      (t) =>
-                          t.profileId.equals(id) &
-                          t.circularId.equals(circular.id),
-                    ))
+            final files = database.circularFiles;
+            final hasOriginal = files.original.isNotNull();
+            final oldRows =
+                await (database.selectOnly(files)
+                      ..addColumns([
+                        files.sourceId,
+                        files.revision,
+                        files.status,
+                        hasOriginal,
+                      ])
+                      ..where(
+                        files.profileId.equals(id) &
+                            files.circularId.equals(circular.id),
+                      ))
                     .get();
+            final old = {
+              for (final row in oldRows) row.read(files.sourceId)!: row,
+            };
             for (final attachment in circular.attachments) {
-              final existing = old
-                  .where((f) => f.sourceId == attachment.id)
-                  .firstOrNull;
-              if (existing?.revision == attachment.revision &&
-                  !(existing?.status == AttachmentStatus.unsupported.name &&
-                      attachment.format != null)) {
+              final existing = old[attachment.id];
+              if (existing?.read(files.revision) == attachment.revision &&
+                  !(existing?.read(files.status) ==
+                          AttachmentStatus.unsupported.name &&
+                      existing?.read(hasOriginal) == false)) {
                 continue;
               }
               await database
@@ -285,9 +296,7 @@ final class LocalCircularRepository implements CircularRepository {
                       sourceId: attachment.id,
                       name: attachment.name,
                       revision: attachment.revision,
-                      status: attachment.format != null
-                          ? AttachmentStatus.queued.name
-                          : AttachmentStatus.unsupported.name,
+                      status: AttachmentStatus.queued.name,
                       // The original and index belong to the previous revision.
                       original: const Value(null),
                       pagesJson: const Value('[]'),
@@ -296,14 +305,14 @@ final class LocalCircularRepository implements CircularRepository {
             }
             // Only an explicit attachment list in this confirmed record can
             // remove its files. Missing notices in a partial response never do.
-            for (final obsolete in old.where(
-              (f) => !circular.attachments.any((a) => a.id == f.sourceId),
+            for (final obsolete in old.keys.where(
+              (id) => !circular.attachments.any((a) => a.id == id),
             )) {
               await (database.delete(database.circularFiles)..where(
                     (t) =>
                         t.profileId.equals(id) &
                         t.circularId.equals(circular.id) &
-                        t.sourceId.equals(obsolete.sourceId),
+                        t.sourceId.equals(obsolete),
                   ))
                   .go();
             }
@@ -385,38 +394,31 @@ final class LocalCircularRepository implements CircularRepository {
           }
           List<CircularPage> pages;
           try {
-            pages = switch (file.format) {
-              CircularAttachmentFormat.pdf => await pdf.extract(bytes),
-              CircularAttachmentFormat.xlsx => [
-                for (final (index, sheet) in (await readCircularWorkbook(
-                  bytes,
-                )).indexed)
-                  CircularPage(
-                    number: index + 1,
-                    text: [
-                      sheet.name,
-                      for (final row in sheet.rows)
-                        row.cells.values.join(' · '),
-                    ].join('\n'),
-                  ),
-              ],
-              null => const [],
-            };
+            pages = await extractCircularAttachment(bytes, file.format, pdf);
           } on Object {
             pages = const [];
           }
           await _guard(profileId, account, generation);
-          final readable = pages.any((p) => p.text.trim().isNotEmpty);
+          final readable = pages.any(
+            (p) => p.text.trim().isNotEmpty || p.label != null,
+          );
           await update.write(
             CircularFilesCompanion(
               pagesJson: Value(
                 jsonEncode([
                   for (final page in pages)
-                    {'number': page.number, 'text': page.text, 'ocr': page.ocr},
+                    {
+                      'number': page.number,
+                      'text': page.text,
+                      'ocr': page.ocr,
+                      if (page.label != null) 'label': page.label,
+                    },
                 ]),
               ),
               status: Value(
-                (readable
+                (file.format == null
+                        ? AttachmentStatus.unsupported
+                        : readable
                         ? AttachmentStatus.indexed
                         : AttachmentStatus.unreadable)
                     .name,
@@ -571,7 +573,14 @@ final class LocalCircularRepository implements CircularRepository {
         );
         for (final attachment in circular.attachments) {
           for (final page in attachment.pages) {
-            await index(attachment.id, page.number, '', '', '', page.text);
+            await index(
+              attachment.id,
+              page.number,
+              '',
+              '',
+              '',
+              [if (page.label != null) page.label!, page.text].join('\n'),
+            );
           }
         }
         await _guard(profileId, account, generation);
@@ -1039,6 +1048,7 @@ List<CircularPage> _pages(String encoded) =>
         number: page['number']! as int,
         text: page['text']! as String,
         ocr: page['ocr'] == true,
+        label: page['label'] as String?,
       );
     }).toList();
 

@@ -10,6 +10,7 @@ import '../design_system/diarioup_tokens.dart';
 import '../l10n/circular_copy.dart';
 import '../providers/circular_providers.dart';
 import '../widgets/expired_circulars.dart';
+import '../widgets/circular_attachment_icon.dart';
 
 String circularDate(BuildContext context, DateTime date) =>
     MaterialLocalizations.of(
@@ -444,11 +445,7 @@ final class _CircularsPageState extends ConsumerState<CircularsPage> {
                       },
                       queryParameters: {'page': '${hit.page}'},
                     ),
-                    icon: Icon(
-                      attachment?.format == CircularAttachmentFormat.xlsx
-                          ? Icons.table_chart_outlined
-                          : Icons.picture_as_pdf_outlined,
-                    ),
+                    icon: circularAttachmentIcon(attachment),
                     label: Text(
                       '${hit.attachmentName} · ${CircularCopy.attachmentPosition(attachment, hit.page!)}',
                     ),

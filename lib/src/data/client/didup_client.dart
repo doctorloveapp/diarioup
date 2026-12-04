@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 
 import '../../domain/errors/didup_failure.dart';
 import '../../domain/circulars/circular.dart';
+import '../circulars/circular_payload.dart';
 import '../auth/session.dart';
 import '../auth/didup_auth_service.dart';
 import '../auth/session_store.dart';
@@ -114,7 +115,7 @@ final class DidupClient {
     required String profileId,
     required String attachmentId,
     required bool studentBoard,
-    required CircularAttachmentFormat format,
+    required CircularAttachmentFormat? format,
     CancelToken? cancelToken,
     void Function(int, int)? onProgress,
   }) async {
@@ -199,26 +200,12 @@ final class DidupClient {
         if (total != null && data.length != total) {
           throw const InvalidPayloadFailure();
         }
+        final contentType = response.headers
+            .value('content-type')
+            ?.toLowerCase();
         final valid =
-            data.length >= 8 &&
-            switch (format) {
-              CircularAttachmentFormat.pdf =>
-                ascii.decode(data.take(5).toList(), allowInvalid: true) ==
-                        '%PDF-' &&
-                    ascii
-                        .decode(
-                          data.sublist(
-                            data.length > 2048 ? data.length - 2048 : 0,
-                          ),
-                          allowInvalid: true,
-                        )
-                        .contains('%%EOF'),
-              CircularAttachmentFormat.xlsx =>
-                data[0] == 0x50 &&
-                    data[1] == 0x4b &&
-                    data[2] == 3 &&
-                    data[3] == 4,
-            };
+            contentType?.startsWith('text/html') != true &&
+            isCircularAttachmentPayload(data, format);
         if (!valid) {
           throw const InvalidPayloadFailure();
         }

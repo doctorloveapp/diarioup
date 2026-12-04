@@ -6,6 +6,7 @@ import '../../domain/circulars/circular.dart';
 import '../design_system/diarioup_tokens.dart';
 import '../l10n/circular_copy.dart';
 import '../providers/circular_providers.dart';
+import '../widgets/circular_attachment_icon.dart';
 import 'circulars_page.dart';
 
 final class CircularDetailPage extends ConsumerStatefulWidget {
@@ -170,24 +171,20 @@ final class _CircularDetailPageState extends ConsumerState<CircularDetailPage> {
                               Wrap(
                                 spacing: DiarioUpSpacing.sm,
                                 children: [
-                                  TextButton.icon(
-                                    onPressed: () => context.pushNamed(
-                                      'circular-attachment',
-                                      pathParameters: {
-                                        'circularId': circular.id,
-                                        'attachmentId': attachment.id,
-                                      },
+                                  if (attachment.format != null)
+                                    TextButton.icon(
+                                      onPressed: () => context.pushNamed(
+                                        'circular-attachment',
+                                        pathParameters: {
+                                          'circularId': circular.id,
+                                          'attachmentId': attachment.id,
+                                        },
+                                      ),
+                                      icon: circularAttachmentIcon(attachment),
+                                      label: const Text(
+                                        CircularCopy.openAttachment,
+                                      ),
                                     ),
-                                    icon: Icon(
-                                      attachment.format ==
-                                              CircularAttachmentFormat.xlsx
-                                          ? Icons.table_chart_outlined
-                                          : Icons.picture_as_pdf_outlined,
-                                    ),
-                                    label: const Text(
-                                      CircularCopy.openAttachment,
-                                    ),
-                                  ),
                                   TextButton.icon(
                                     onPressed: () => _act((r) async {
                                       final bytes = await r.attachmentBytes(

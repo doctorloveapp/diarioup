@@ -20,6 +20,7 @@ import 'package:diarioup/src/presentation/l10n/circular_copy.dart';
 import 'package:diarioup/src/presentation/providers/circular_providers.dart';
 import '../../support/fakes.dart';
 import '../../support/circular_workbook_fixture.dart';
+import '../../support/circular_document_fixture.dart';
 
 const first = Circular(
   id: 'board:first',
@@ -91,6 +92,11 @@ final class FakePdfEngine implements CircularPdfEngine {
   @override
   Future<Uint8List> render(Uint8List bytes, int page) async => Uint8List(0);
   @override
+  Future<CircularPage> recognizeImage(Uint8List bytes) async =>
+      const CircularPage(number: 1, text: 'Attività scolastica', ocr: true);
+  @override
+  Future<Uint8List> previewImage(Uint8List bytes) async => bytes;
+  @override
   Future<bool> saveCopy(Uint8List bytes, String name) async => true;
 }
 
@@ -156,6 +162,115 @@ AppDatabase openEncryptedArchive(File file, String key) => AppDatabase(
 );
 
 void main() {
+  test(
+    'aggiorna un DOCX non supportato e lo rende leggibile e ricercabile',
+    () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await addProfile(db);
+      final profileId = await db.internalProfileId('profile-1');
+      const notice = Circular(
+        id: 'notice-docx',
+        title: 'Indicazioni per gli studenti',
+        body: 'Vedere il documento.',
+        category: 'Comunicazioni',
+        revision: 'r1',
+        attachments: [
+          CircularAttachment(
+            id: 'word',
+            revision: 'r1',
+            name: 'laboratorio.DOCX',
+          ),
+        ],
+      );
+      await db
+          .into(db.circularFiles)
+          .insert(
+            CircularFilesCompanion.insert(
+              profileId: profileId,
+              circularId: notice.id,
+              sourceId: 'word',
+              name: notice.attachments.single.name,
+              revision: 'r1',
+              status: 'unsupported',
+            ),
+          );
+      final source = FakeCircularSource()
+        ..records = [notice]
+        ..bytes = circularDocxFixture();
+      final repo = makeRepository(
+        db,
+        source,
+        activeSession(),
+        FakeCircularNotifications(),
+      );
+      await repo.synchronize('profile-1');
+      final archived = (await repo.watch('profile-1').first).single;
+      final file = archived.attachments.single;
+      expect(archived.category, 'Comunicazioni');
+      expect(archived.topics, contains(CircularTopic.payment));
+      expect(file.status, AttachmentStatus.indexed);
+      expect(file.pages.single.text, contains('Materiali · Kit botanico'));
+      expect(file.pages.single.text, contains('Comunicazioni laboratorio'));
+      expect(file.pages.single.text, isNot(contains('Testo rimosso')));
+      final hit = (await repo.search('profile-1', 'botanico')).single;
+      expect(hit.attachmentId, file.id);
+      expect(hit.page, 1);
+      source.offline = true;
+      expect(
+        await repo.attachmentBytes('profile-1', notice.id, file.id),
+        orderedEquals(source.bytes!),
+      );
+      expect(source.downloads, 1);
+    },
+  );
+
+  test(
+    'ZIP mostra i contenuti compatibili, ignora i file annidati e indicizza il testo ODT',
+    () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await addProfile(db);
+      const notice = Circular(
+        id: 'notice-zip',
+        title: 'Variazioni della settimana',
+        body: 'Leggere il fascicolo.',
+        revision: 'r1',
+        attachments: [
+          CircularAttachment(id: 'pack', revision: 'r1', name: 'fascicolo.zip'),
+        ],
+      );
+      final source = FakeCircularSource()
+        ..records = [notice]
+        ..bytes = circularZipFixture({
+          'documenti/indicazioni.odt': circularOdtFixture(),
+          'quote.docx': circularDocxFixture(),
+          'recapiti.csv': 'segreteria,ingresso',
+          'annidato.zip': circularZipFixture({'segreto.txt': 'invisibile'}),
+        });
+      final repo = makeRepository(
+        db,
+        source,
+        activeSession(),
+        FakeCircularNotifications(),
+      );
+      await repo.synchronize('profile-1');
+      final file =
+          (await repo.watch('profile-1').first).single.attachments.single;
+      expect(file.pages.map((page) => page.label), [
+        'indicazioni.odt',
+        'quote.docx',
+        'recapiti.csv',
+        'annidato.zip',
+      ]);
+      expect(file.pages.first.text, contains('Ritrovo in biblioteca'));
+      expect(file.pages.last.text, isEmpty);
+      expect((await repo.search('profile-1', 'biblioteca')).single.page, 1);
+      expect((await repo.search('profile-1', 'segreteria')).single.page, 3);
+      expect(await repo.search('profile-1', 'invisibile'), isEmpty);
+    },
+  );
+
   test(
     'scarica e indicizza XLSX già classificato come non supportato e lo riapre offline',
     () async {

@@ -51,13 +51,27 @@ final class CircularAttachment {
 
 enum CircularAttachmentFormat {
   pdf,
-  xlsx;
+  xlsx,
+  docx,
+  odt,
+  zip,
+  txt,
+  csv,
+  jpeg,
+  png;
 
   static CircularAttachmentFormat? fromName(String name) {
     final normalized = name.trim().toLowerCase();
     return switch (normalized.split('.').last) {
       'pdf' when normalized.endsWith('.pdf') => pdf,
       'xlsx' when normalized.endsWith('.xlsx') => xlsx,
+      'docx' when normalized.endsWith('.docx') => docx,
+      'odt' when normalized.endsWith('.odt') => odt,
+      'zip' when normalized.endsWith('.zip') => zip,
+      'txt' when normalized.endsWith('.txt') => txt,
+      'csv' when normalized.endsWith('.csv') => csv,
+      'jpg' || 'jpeg' when normalized.contains('.') => jpeg,
+      'png' when normalized.endsWith('.png') => png,
       _ => null,
     };
   }
@@ -68,10 +82,12 @@ final class CircularPage {
     required this.number,
     required this.text,
     this.ocr = false,
+    this.label,
   });
   final int number;
   final String text;
   final bool ocr;
+  final String? label;
 }
 
 final class Circular {
@@ -198,6 +214,8 @@ final class CircularPreferences {
 
 abstract interface class CircularPdfEngine {
   Future<List<CircularPage>> extract(Uint8List bytes);
+  Future<CircularPage> recognizeImage(Uint8List bytes);
+  Future<Uint8List> previewImage(Uint8List bytes);
   Future<Uint8List> render(Uint8List bytes, int page);
   Future<bool> saveCopy(Uint8List bytes, String name);
   Future<void> clearTemporaryFiles();

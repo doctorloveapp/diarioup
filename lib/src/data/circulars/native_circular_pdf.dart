@@ -39,6 +39,23 @@ final class NativeCircularPdf implements CircularPdfEngine {
   }
 
   @override
+  Future<CircularPage> recognizeImage(Uint8List bytes) async {
+    final text = await _channel.invokeMethod<String>('recognizeImage', {
+      'bytes': bytes,
+    });
+    return CircularPage(number: 1, text: text ?? '', ocr: true);
+  }
+
+  @override
+  Future<Uint8List> previewImage(Uint8List bytes) async {
+    final preview = await _channel.invokeMethod<Uint8List>('previewImage', {
+      'bytes': bytes,
+    });
+    if (preview == null) throw StateError('Anteprima non disponibile.');
+    return preview;
+  }
+
+  @override
   Future<void> clearTemporaryFiles() async {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       await _channel.invokeMethod<void>('clearTemporaryFiles');

@@ -6,12 +6,14 @@ import '../design_system/diarioup_tokens.dart';
 import '../l10n/circular_copy.dart';
 import '../providers/circular_providers.dart';
 import '../widgets/circular_workbook_view.dart';
+import '../widgets/circular_document_view.dart';
 
 typedef CircularPdfRequest = ({
   String profileId,
   String circularId,
   String attachmentId,
   int page,
+  bool image,
 });
 final _renderedPageProvider = FutureProvider.autoDispose
     .family<Uint8List, CircularPdfRequest>((ref, r) async {
@@ -21,7 +23,10 @@ final _renderedPageProvider = FutureProvider.autoDispose
         r.circularId,
         r.attachmentId,
       );
-      return ref.watch(circularPdfProvider).render(bytes, r.page);
+      final renderer = ref.watch(circularPdfProvider);
+      return r.image
+          ? renderer.previewImage(bytes)
+          : renderer.render(bytes, r.page);
     });
 
 final _workbookProvider = FutureProvider.autoDispose
@@ -78,7 +83,7 @@ final class _CircularAttachmentPageState
           IconButton(
             tooltip: CircularCopy.saveCopy,
             icon: const Icon(Icons.save_alt),
-            onPressed: file == null
+            onPressed: file == null || file.size == 0
                 ? null
                 : () async {
                     try {
@@ -110,6 +115,17 @@ final class _CircularAttachmentPageState
         child: switch (file?.format) {
           CircularAttachmentFormat.pdf => _pdf(file!),
           CircularAttachmentFormat.xlsx => _workbook(file!),
+          CircularAttachmentFormat.jpeg ||
+          CircularAttachmentFormat.png => _preview(image: true),
+          CircularAttachmentFormat.docx ||
+          CircularAttachmentFormat.odt ||
+          CircularAttachmentFormat.txt ||
+          CircularAttachmentFormat.csv ||
+          CircularAttachmentFormat.zip => CircularDocumentView(
+            key: ValueKey(file!.revision),
+            pages: file.pages,
+            initialPage: widget.initialPage,
+          ),
           null => Center(
             child: archive.isLoading
                 ? const CircularProgressIndicator()
@@ -131,6 +147,7 @@ final class _CircularAttachmentPageState
         .watch(_workbookProvider(request))
         .when(
           data: (sheets) => CircularWorkbookView(
+            key: ValueKey(file.revision),
             sheets: sheets,
             initialSheet: widget.initialPage - 1,
           ),
@@ -150,45 +167,47 @@ final class _CircularAttachmentPageState
         );
   }
 
-  Widget _pdf(CircularAttachment file) {
+  Widget _preview({required bool image}) {
     final request = (
       profileId: widget.profileId,
       circularId: widget.circularId,
       attachmentId: widget.attachmentId,
       page: _page,
+      image: image,
     );
     final rendered = ref.watch(_renderedPageProvider(request));
-    return Column(
-      children: [
-        Expanded(
-          child: rendered.when(
-            data: (image) => InteractiveViewer(
-              minScale: 1,
-              maxScale: 5,
-              child: Center(
-                child: Image.memory(
-                  image,
-                  gaplessPlayback: false,
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ),
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, stack) => Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(CircularCopy.pdfError),
-                  TextButton(
-                    onPressed: () =>
-                        ref.invalidate(_renderedPageProvider(request)),
-                    child: const Text(CircularCopy.retry),
-                  ),
-                ],
-              ),
-            ),
+    return rendered.when(
+      data: (image) => InteractiveViewer(
+        minScale: 1,
+        maxScale: 5,
+        child: Center(
+          child: Image.memory(
+            image,
+            gaplessPlayback: false,
+            fit: BoxFit.contain,
           ),
         ),
+      ),
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stack) => Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(image ? CircularCopy.imageError : CircularCopy.pdfError),
+            TextButton(
+              onPressed: () => ref.invalidate(_renderedPageProvider(request)),
+              child: const Text(CircularCopy.retry),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _pdf(CircularAttachment file) {
+    return Column(
+      children: [
+        Expanded(child: _preview(image: false)),
         Padding(
           padding: const EdgeInsets.all(DiarioUpSpacing.sm),
           child: Row(

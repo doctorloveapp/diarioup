@@ -45,20 +45,34 @@ abstract final class CircularCopy {
   static const downloading = 'Download ed elaborazione in corso';
   static const indexed = 'Disponibile offline e ricercabile';
   static const unreadable = 'Allegato disponibile, testo non indicizzato';
-  static const unsupported =
-      'Formato non supportato: consultalo sul portale ufficiale';
+  static const unsupported = 'Anteprima non disponibile per questo formato.';
   static const failed = 'Download o elaborazione non riusciti';
   static const retry = 'Riprova';
   static const openAttachment = 'Apri allegato';
   static const workbookError = 'Impossibile leggere il foglio di calcolo.';
   static const emptySheet = 'Il foglio non contiene celle compilate.';
   static const chooseSheet = 'Foglio';
+  static const documentSection = 'Sezione';
+  static const archiveEntry = 'File nell’archivio';
+  static const documentNoText =
+      'Nessun testo leggibile. Puoi salvare l’originale.';
+  static const imageError = 'Impossibile aprire questa immagine.';
+  static String sectionNumber(int number) => 'Sezione $number';
   static String attachmentPosition(
     CircularAttachment? attachment,
     int number,
-  ) => attachment?.format == CircularAttachmentFormat.xlsx
-      ? 'foglio $number'
-      : 'pagina $number';
+  ) => switch (attachment?.format) {
+    CircularAttachmentFormat.xlsx => 'foglio $number',
+    CircularAttachmentFormat.pdf || null => 'pagina $number',
+    CircularAttachmentFormat.jpeg || CircularAttachmentFormat.png => 'immagine',
+    CircularAttachmentFormat.zip =>
+      attachment?.pages
+              .where((page) => page.number == number)
+              .firstOrNull
+              ?.label ??
+          'file $number',
+    _ => 'sezione $number',
+  };
   static const saveCopy = 'Salva una copia';
   static const localRead = 'Letta in DiarioUp';
   static const markUnread = 'Segna da leggere';
