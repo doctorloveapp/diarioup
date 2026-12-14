@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-12T08:58:22Z",
+  "checkedAt": "2026-12-14T08:46:44Z",
   "officialAppVersion": "1.31.1",
   "repositories": {
     "Rocciadura/didupAPI-wrapper": {
-      "headSha": "509a094e111c8629d0c1a4aee4d5754fb8107aeb"
+      "headSha": "0c371ba0947de854bbc3eaf7d846dd739ffc4d56"
     },
     "DTrombett/portaleargo-api": {
       "headSha": "d77c406e89a8b2601fec49b4c4c71f6a6a13caa3"
