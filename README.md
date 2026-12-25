@@ -7,7 +7,7 @@ restano disponibili offline.
 
 | Voce | Dettaglio |
 | --- | --- |
-| Release | **11.9.4+24** |
+| Release | **1.9.4+24** |
 | Piattaforma di rilascio | Android 9+ |
 | Toolchain | Flutter 3.38.5 in CI, Dart 3.10+ |
 | Persistenza | Drift, SQLite cifrato e FTS5 |
