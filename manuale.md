@@ -62,6 +62,7 @@ Tocca l'icona **Condividi** nella Dashboard, poi scegli:
 
 - **Settimana corrente** (da lunedì a domenica);
 - **Settimana prossima** (dal prossimo lunedì alla domenica successiva);
+- **Settimane future** (tutti i compiti con scadenza da oggi in poi);
 - **Giorno specifico**;
 - **Materia specifica**: seleziona una o più materie con le caselle, oppure usa
   **Seleziona tutte** / **Deseleziona tutte**.

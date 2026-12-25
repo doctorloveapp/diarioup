@@ -91,6 +91,10 @@ final class _HomeworkShareSheetState extends State<_HomeworkShareSheet> {
                         child: Text(AppCopy.exportNextWeek),
                       ),
                       DropdownMenuItem<HomeworkExportScope>(
+                        value: HomeworkExportScope.futureWeeks,
+                        child: Text(AppCopy.exportFutureWeeks),
+                      ),
+                      DropdownMenuItem<HomeworkExportScope>(
                         value: HomeworkExportScope.day,
                         child: Text(AppCopy.exportDay),
                       ),
@@ -116,6 +120,13 @@ final class _HomeworkShareSheetState extends State<_HomeworkShareSheet> {
                           widget.today.day,
                         ),
                       ).anchorDate!.toLocalDate(),
+                    ),
+                    HomeworkExportScope.futureWeeks => Text(
+                      AppCopy.exportFutureWeeksFrom(
+                        MaterialLocalizations.of(
+                          context,
+                        ).formatMediumDate(widget.today),
+                      ),
                     ),
                     HomeworkExportScope.day => ListTile(
                       contentPadding: EdgeInsets.zero,
@@ -260,17 +271,21 @@ final class _HomeworkShareSheetState extends State<_HomeworkShareSheet> {
   }
 
   void _submit() {
+    final today = SchoolDate(
+      widget.today.year,
+      widget.today.month,
+      widget.today.day,
+    );
     final schoolDate = SchoolDate(
       _selectedDay.year,
       _selectedDay.month,
       _selectedDay.day,
     );
     final selection = switch (_scope) {
-      HomeworkExportScope.week => HomeworkExportSelection.week(
-        SchoolDate(widget.today.year, widget.today.month, widget.today.day),
-      ),
-      HomeworkExportScope.nextWeek => HomeworkExportSelection.nextWeek(
-        SchoolDate(widget.today.year, widget.today.month, widget.today.day),
+      HomeworkExportScope.week => HomeworkExportSelection.week(today),
+      HomeworkExportScope.nextWeek => HomeworkExportSelection.nextWeek(today),
+      HomeworkExportScope.futureWeeks => HomeworkExportSelection.futureWeeks(
+        today,
       ),
       HomeworkExportScope.day => HomeworkExportSelection.day(schoolDate),
       HomeworkExportScope.subject => _subjectSelection(),

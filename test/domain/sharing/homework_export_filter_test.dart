@@ -7,6 +7,42 @@ void main() {
   final monday = const SchoolDate(2026, 9, 28);
 
   test(
+    'settimane future condivide le scadenze da oggi senza data finale',
+    () async {
+      final generator = _CapturingPdfGenerator();
+      final sharer = _CapturingFileSharer();
+      final result =
+          await ShareHomework(
+            repository: _HomeworkRepository([
+              _homework('febbraio', dueOn: const SchoolDate(2027, 2, 1)),
+              _homework('ieri', dueOn: const SchoolDate(2026, 12, 24)),
+              _homework(
+                'oggi',
+                dueOn: const SchoolDate(2026, 12, 25),
+                isDone: true,
+              ),
+              _homework('senza scadenza'),
+              _homework('gennaio', dueOn: const SchoolDate(2027, 1, 8)),
+            ]),
+            pdfGenerator: generator,
+            fileSharer: sharer,
+          )(
+            profileId: 'profile-1',
+            selection: HomeworkExportSelection.futureWeeks(
+              const SchoolDate(2026, 12, 25),
+            ),
+          );
+      expect(result.itemCount, 3);
+      expect(generator.received.map((item) => item.id), [
+        'oggi',
+        'gennaio',
+        'febbraio',
+      ]);
+      expect(sharer.fileNames, ['settimane_future_dal_25_12_2026.pdf']);
+    },
+  );
+
+  test(
     'settimana prossima include solo il prossimo lunedi fino a domenica',
     () async {
       final selection = HomeworkExportSelection.nextWeek(

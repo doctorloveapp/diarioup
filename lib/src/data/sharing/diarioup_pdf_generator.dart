@@ -49,9 +49,11 @@ final class DiarioUpPdfGenerator implements HomeworkPdfGenerator {
 
     document.addPage(
       pw.MultiPage(
-        // Full subject histories can exceed the default 20-page safeguard.
-        // Chronological exports retain their existing limit.
-        maxPages: selection.scope == HomeworkExportScope.subject ? 200 : 20,
+        // Exports without an end date can exceed the default page limit.
+        maxPages: switch (selection.scope) {
+          HomeworkExportScope.subject || HomeworkExportScope.futureWeeks => 200,
+          _ => 20,
+        },
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.fromLTRB(32, 28, 32, 28),
         header: (context) => _buildHeader(selectionLabel, classHeading),
@@ -289,6 +291,8 @@ final class DiarioUpPdfGenerator implements HomeworkPdfGenerator {
   ) {
     return switch (selection.scope) {
       HomeworkExportScope.day => 'Giorno ${_formatDate(selection.anchorDate!)}',
+      HomeworkExportScope.futureWeeks =>
+        'Settimane future · Dal ${_formatDate(selection.anchorDate!)}',
       HomeworkExportScope.subject =>
         selection.subjectsById.length == 1
             ? 'Materia ${_clean(selection.subjectName) ?? 'selezionata'} - '

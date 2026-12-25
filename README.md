@@ -7,7 +7,7 @@ restano disponibili offline.
 
 | Voce | Dettaglio |
 | --- | --- |
-| Release | **1.9.3+23** |
+| Release | **11.9.4+24** |
 | Piattaforma di rilascio | Android 9+ |
 | Toolchain | Flutter 3.38.5 in CI, Dart 3.10+ |
 | Persistenza | Drift, SQLite cifrato e FTS5 |
@@ -52,8 +52,10 @@ mostra il link alla release.
 - **Orario.** Associa materia e colore a ciascuna lezione. Le assegnazioni
   seguono l'alunno e l'anno scolastico. Se c'è un orario precedente compatibile
   sul dispositivo, **Recupera materie precedenti** completa le celle vuote.
-- **Condivisione.** Esporta in PDF la settimana corrente, la prossima, un
-  giorno o le materie selezionate. Per materia l'esportazione copre tutte le
+- **Condivisione.** Esporta in PDF la settimana corrente, la prossima, tutte le
+  settimane future, un giorno o le materie selezionate. **Settimane future**
+  include le scadenze da oggi in poi, anche per i compiti completati. Per
+  materia l'esportazione copre tutte le
   settimane, compresi i compiti completati. Il PDF esclude le note personali
   e riporta classe e sezione quando disponibili.
 - **Impostazioni.** Personalizza l'app, gestisci il profilo e accedi a

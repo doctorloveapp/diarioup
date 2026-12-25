@@ -53,6 +53,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(result?.scope, HomeworkExportScope.nextWeek);
     expect(result?.anchorDate, const SchoolDate(2026, 10, 5));
+
+    await tester.tap(find.text('Apri'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppCopy.exportWeek));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppCopy.exportFutureWeeks).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppCopy.sharePdf));
+    await tester.pumpAndSettle();
+    expect(result?.scope, HomeworkExportScope.futureWeeks);
+    expect(result?.anchorDate, const SchoolDate(2026, 9, 29));
   });
 
   testWidgets(

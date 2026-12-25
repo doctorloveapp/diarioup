@@ -1,7 +1,7 @@
 import '../agenda/homework_agenda_item.dart';
 import '../homework/school_date.dart';
 
-enum HomeworkExportScope { week, nextWeek, day, subject }
+enum HomeworkExportScope { week, nextWeek, futureWeeks, day, subject }
 
 final class HomeworkExportSelection {
   const HomeworkExportSelection._({
@@ -31,6 +31,12 @@ final class HomeworkExportSelection {
       anchorDate: SchoolDate(monday.year, monday.month, monday.day),
     );
   }
+
+  factory HomeworkExportSelection.futureWeeks(SchoolDate today) =>
+      HomeworkExportSelection._(
+        scope: HomeworkExportScope.futureWeeks,
+        anchorDate: today,
+      );
 
   factory HomeworkExportSelection.subject({
     required String subjectId,
@@ -67,6 +73,10 @@ abstract final class HomeworkExportFilter {
     final filtered = switch (selection.scope) {
       HomeworkExportScope.week ||
       HomeworkExportScope.nextWeek => _forWeek(homework, selection.anchorDate!),
+      HomeworkExportScope.futureWeeks => homework.where((item) {
+        final due = item.dueOn;
+        return due != null && due.compareTo(selection.anchorDate!) >= 0;
+      }),
       HomeworkExportScope.day => homework.where(
         (item) => item.dueOn == selection.anchorDate,
       ),

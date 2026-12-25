@@ -73,6 +73,8 @@ final class ShareHomework {
     return switch (selection.scope) {
       HomeworkExportScope.week ||
       HomeworkExportScope.nextWeek => _weekFileName(selection.anchorDate!),
+      HomeworkExportScope.futureWeeks =>
+        'settimane_future_dal_${_schoolDatePart(selection.anchorDate!)}.pdf',
       HomeworkExportScope.day =>
         'giorno_${_schoolDatePart(selection.anchorDate!)}.pdf',
       HomeworkExportScope.subject =>

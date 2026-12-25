@@ -203,6 +203,9 @@ abstract final class AppCopy {
   static const String exportScope = 'Cosa vuoi condividere';
   static const String exportWeek = 'Settimana corrente';
   static const String exportNextWeek = 'Settimana prossima';
+  static const String exportFutureWeeks = 'Settimane future';
+  static String exportFutureWeeksFrom(String date) =>
+      'Scadenze da $date in poi';
   static const String exportWeekHint = 'Da lunedì a domenica';
   static const String exportDay = 'Giorno specifico';
   static const String exportSubject = 'Materia specifica';
